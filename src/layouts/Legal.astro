@@ -1,0 +1,164 @@
+---
+import Base from './Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  lead: string;
+  updated: string;
+  sections: Array<{ id: string; title: string }>;
+  other: { href: string; label: string };
+}
+
+const { title, description, lead, updated, sections, other } = Astro.props;
+---
+
+<Base title={`${title} · Avisa`} description={description}>
+  <Header />
+  <main id="conteudo" class="legal">
+    <div class="relative overflow-hidden border-b border-line">
+      <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 h-[28rem] bg-[radial-gradient(45%_70%_at_30%_0%,rgba(255,255,255,0.07),transparent_70%)]"></div>
+      <div class="relative mx-auto max-w-6xl px-5 pb-14 pt-16 sm:px-6 md:pb-20 md:pt-24">
+        <p class="font-mono text-xs tracking-wide text-subtle">Legal</p>
+        <h1 class="display text-gradient mt-4 pb-1 text-[2.75rem] leading-[1.05] sm:text-[3.5rem] md:text-[4.25rem]">{title}</h1>
+        <p class="mt-5 max-w-2xl text-base leading-relaxed text-muted text-pretty md:text-lg">{lead}</p>
+        <div class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm">
+          <p class="text-subtle" data-testid="legal-updated">Última atualização: <span class="text-fg">{updated}</span></p>
+          <span aria-hidden="true" class="hidden h-4 w-px bg-line-strong sm:block"></span>
+          <a href={other.href} class="inline-flex items-center gap-1.5 text-muted transition-colors hover:text-fg">
+            {other.label}
+            <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="mx-auto max-w-6xl px-5 py-12 sm:px-6 md:py-16 lg:grid lg:grid-cols-[minmax(0,68ch)_15rem] lg:justify-between lg:gap-16">
+      <div class="min-w-0 max-w-[68ch]">
+        <details class="group card mb-10 lg:hidden" data-testid="legal-toc-mobile">
+          <summary class="flex cursor-pointer list-none items-center justify-between px-5 py-4 text-sm text-fg [&::-webkit-details-marker]:hidden">
+            <span>Sumário <span class="text-subtle">· {sections.length} seções</span></span>
+            <svg class="size-4 text-muted transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+          </summary>
+          <ol class="space-y-1 border-t border-line px-5 py-4 text-sm">
+            {
+              sections.map((s, i) => (
+                <li>
+                  <a href={`#${s.id}`} class="flex gap-3 py-1 text-muted transition-colors hover:text-fg">
+                    <span class="w-5 shrink-0 font-mono text-xs leading-5 text-subtle">{i + 1}</span>
+                    {s.title}
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+        </details>
+
+        <div class="card mb-12 p-6 sm:p-7" data-testid="legal-summary">
+          <p class="text-sm font-medium text-fg">Em resumo</p>
+          <div class="legal-summary mt-3 text-[0.9375rem] leading-relaxed text-muted">
+            <slot name="resumo" />
+          </div>
+          <p class="mt-4 text-xs leading-relaxed text-subtle">O resumo ajuda na leitura, mas o que vale é o texto completo abaixo.</p>
+        </div>
+
+        <article class="prose legal-prose" data-testid="legal-content">
+          <slot />
+        </article>
+      </div>
+
+      <aside class="hidden lg:block" aria-label="Sumário">
+        <nav class="sticky top-24" data-testid="legal-toc">
+          <p class="text-xs font-medium text-fg">Sumário</p>
+          <ol class="mt-3 space-y-1.5 border-l border-line text-[0.8125rem]">
+            {
+              sections.map((s, i) => (
+                <li>
+                  <a href={`#${s.id}`} class="-ml-px flex gap-2 border-l border-transparent py-0.5 pl-3 leading-snug text-subtle transition-colors hover:border-fg hover:text-fg">
+                    <span class="w-4 shrink-0 font-mono text-[0.6875rem] leading-[1.35rem] text-subtle/70">{i + 1}</span>
+                    <span>{s.title}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+        </nav>
+      </aside>
+    </div>
+  </main>
+  <Footer />
+</Base>
+
+<style is:global>
+  .legal-prose {
+    max-width: 68ch;
+    font-size: 1rem;
+    line-height: 1.75;
+    text-wrap: pretty;
+  }
+  .legal-prose h2 {
+    display: flex;
+    gap: 0.75rem;
+    align-items: baseline;
+    font-size: 1.375rem;
+    margin-top: 3.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--color-line);
+    scroll-margin-top: 5rem;
+  }
+  .legal-prose h2:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+  .legal-prose h2 .n {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: var(--color-subtle);
+    min-width: 1.5rem;
+  }
+  .legal-prose h3 {
+    font-size: 1rem;
+    margin-top: 1.75rem;
+  }
+  .legal-prose .note {
+    margin: 1.5rem 0;
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 0.875rem;
+    background: rgb(255 255 255 / 0.03);
+    color: var(--color-muted);
+  }
+  .legal-prose .note p {
+    margin: 0;
+  }
+  .legal-prose table {
+    display: table;
+    table-layout: auto;
+  }
+  .legal-prose td,
+  .legal-prose th {
+    overflow-wrap: break-word;
+    hyphens: manual;
+  }
+  .legal-prose dl {
+    margin: 1rem 0;
+  }
+  .legal-summary ul {
+    list-style: disc;
+    padding-left: 1.15rem;
+  }
+  .legal-summary li {
+    margin: 0.35rem 0;
+  }
+  .legal-summary li::marker {
+    color: var(--color-subtle);
+  }
+  .legal-summary strong {
+    color: var(--color-fg);
+    font-weight: 500;
+  }
+</style>

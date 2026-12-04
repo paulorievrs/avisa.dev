@@ -1,0 +1,231 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { LEGAL } from '../lib/legal';
+
+const sections = [
+  { id: 'quem-somos', title: 'Quem somos' },
+  { id: 'papeis', title: 'Controlador e operador' },
+  { id: 'dados-coletados', title: 'Dados que tratamos' },
+  { id: 'finalidades', title: 'Para que usamos e bases legais' },
+  { id: 'compartilhamento', title: 'Com quem compartilhamos' },
+  { id: 'transferencia', title: 'Transferência internacional' },
+  { id: 'retencao', title: 'Por quanto tempo guardamos' },
+  { id: 'seguranca', title: 'Segurança' },
+  { id: 'cookies', title: 'Cookies e armazenamento no navegador' },
+  { id: 'direitos', title: 'Seus direitos' },
+  { id: 'alteracoes', title: 'Alterações desta política' },
+  { id: 'contato', title: 'Contato e encarregado' },
+];
+const n = (id: string) => sections.findIndex((s) => s.id === id) + 1;
+---
+
+<Legal
+  title="Política de Privacidade"
+  description="Como o Avisa trata dados pessoais: o que coletamos, para quê, com quem compartilhamos, por quanto tempo guardamos e como exercer seus direitos pela LGPD."
+  lead="Que dados o Avisa trata, por que, com quem compartilha, por quanto tempo guarda e como você exerce os seus direitos pela Lei Geral de Proteção de Dados (LGPD)."
+  updated={LEGAL.updated}
+  sections={sections}
+  other={{ href: '/termos', label: 'Termos de Uso' }}
+>
+  <ul slot="resumo">
+    <li>Pedimos o mínimo para criar a conta: <strong>só o e-mail</strong>, ou login com o Google. Dados de cobrança só quando você assina.</li>
+    <li>Guardamos mensagens e mídias por <strong>90 dias</strong> para você consultar o histórico. Você pode apagar o número quando quiser.</li>
+    <li>Sobre as mensagens e os contatos do seu número, <strong>você é o controlador</strong> e nós tratamos os dados em seu nome.</li>
+    <li>Não vendemos dados e a landing não usa cookies de rastreamento nem analytics de terceiros.</li>
+    <li>Pedidos sobre seus dados: <strong>{LEGAL.privacyEmail}</strong>, com resposta em até 15 dias.</li>
+  </ul>
+
+  <h2 id="quem-somos"><span class="n">{n('quem-somos')}.</span>Quem somos</h2>
+  <p>
+    O Avisa (<a href="/">avisa.dev</a>) é uma API não oficial de WhatsApp para desenvolvedores, fornecida pela
+    <strong>{LEGAL.company}</strong>, CNPJ {LEGAL.cnpj}, com sede em {LEGAL.city} (“Avisa”, “nós”).
+  </p>
+  <p>
+    Esta política vale para o site, o painel em <a href={LEGAL.appUrl}>app.avisa.dev</a>, a API e os webhooks, e complementa os
+    <a href="/termos">Termos de Uso</a>. Ela foi escrita para ser lida por qualquer pessoa: quem usa o Avisa (“cliente”) e quem conversa
+    com um número conectado ao Avisa.
+  </p>
+
+  <h2 id="papeis"><span class="n">{n('papeis')}.</span>Controlador e operador</h2>
+  <p>A LGPD distingue quem decide sobre o tratamento dos dados (controlador) de quem trata os dados em nome dele (operador). No Avisa:</p>
+  <table>
+    <thead>
+      <tr><th>Dados</th><th>Controlador</th><th>Avisa</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Cadastro, acesso e cobrança do cliente</td><td>Avisa</td><td>Controlador</td></tr>
+      <tr><td>Mensagens, mídias, contatos e grupos do número conectado</td><td>O cliente</td><td>Operador</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Quando atuamos como operador, tratamos os dados apenas para prestar o serviço contratado, segundo as instruções do cliente dadas pelo
+    uso da API e do painel. Não usamos o conteúdo das mensagens para nenhuma finalidade própria, não o usamos para treinar modelos de IA e
+    não o vendemos.
+  </p>
+  <p>
+    <strong>Se você recebeu uma mensagem de uma empresa que usa o Avisa</strong>, quem decide sobre os seus dados é essa empresa. Fale
+    primeiro com ela. Se nos procurar, encaminharemos o seu pedido ao cliente responsável e ajudaremos no que estiver ao nosso alcance.
+  </p>
+
+  <h2 id="dados-coletados"><span class="n">{n('dados-coletados')}.</span>Dados que tratamos</h2>
+  <h3>Dados da conta</h3>
+  <ul>
+    <li>
+      <strong>Cadastro:</strong> o seu e-mail, confirmado por um código de 6 dígitos. Se você entrar com o Google, recebemos do Google o
+      seu nome, e-mail e foto de perfil.
+    </li>
+    <li>
+      <strong>Cobrança:</strong> quando você assina um plano, pedimos nome, CPF ou CNPJ, telefone, CEP e número do endereço, exigidos para
+      emitir a cobrança. Os dados do cartão são digitados e guardados pelo Asaas; nós não recebemos nem armazenamos o número do cartão.
+    </li>
+    <li><strong>Sessão:</strong> um identificador de sessão guardado em cookie para manter você conectado ao painel.</li>
+  </ul>
+  <h3>Dados do número conectado</h3>
+  <ul>
+    <li>
+      <strong>Mensagens enviadas e recebidas:</strong> texto, mídias (imagens, áudios, vídeos e documentos, guardados no Cloudflare R2) e
+      metadados como remetente, destinatário, data, hora e status de entrega.
+    </li>
+    <li><strong>Contatos e grupos</strong> do número conectado, como nomes, números de telefone e participantes de grupos.</li>
+    <li>
+      <strong>Sessão do WhatsApp:</strong> as credenciais da conexão criada pela leitura do QR code, mantidas no servidor que executa a
+      sessão.
+    </li>
+  </ul>
+  <h3>Dados de uso técnico</h3>
+  <ul>
+    <li>
+      <strong>Logs de requisições da API:</strong> dados técnicos de cada chamada, como rota, método, status da resposta, horário e
+      qual chave foi usada (nunca a chave em si).
+    </li>
+    <li><strong>Entregas de webhook:</strong> o evento enviado, o endereço de destino, a resposta do seu servidor e as tentativas.</li>
+  </ul>
+
+  <h2 id="finalidades"><span class="n">{n('finalidades')}.</span>Para que usamos e bases legais</h2>
+  <table>
+    <thead>
+      <tr><th>Finalidade</th><th>Base legal (LGPD, art. 7º)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Criar e manter a conta, autenticar o acesso, prestar o serviço contratado</td><td>Execução de contrato (inciso V)</td></tr>
+      <tr><td>Cobrar, emitir notas fiscais e cumprir obrigações fiscais e contábeis</td><td>Obrigação legal (inciso II) e execução de contrato (inciso V)</td></tr>
+      <tr><td>Enviar e-mails do serviço: código de acesso, avisos de cobrança, de desconexão e de mudanças nos termos</td><td>Execução de contrato (inciso V)</td></tr>
+      <tr><td>Proteger o serviço, prevenir fraude, abuso e spam, investigar incidentes e controlar o teste grátis</td><td>Legítimo interesse (inciso IX)</td></tr>
+      <tr><td>Atender pedidos e defender direitos em processos</td><td>Exercício regular de direitos (inciso VI)</td></tr>
+    </tbody>
+  </table>
+  <p>
+    As mensagens, contatos e grupos do número conectado são tratados em nome do cliente, que é o responsável por ter base legal para
+    esse tratamento.
+  </p>
+
+  <h2 id="compartilhamento"><span class="n">{n('compartilhamento')}.</span>Com quem compartilhamos</h2>
+  <p>
+    Não vendemos nem alugamos dados pessoais. Compartilhamos dados apenas com os fornecedores que fazem o serviço funcionar
+    (suboperadores), cada um limitado ao necessário para a sua função:
+  </p>
+  <table>
+    <thead>
+      <tr><th>Fornecedor</th><th>Para quê</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Cloudflare</td><td>Hospedagem do site, do painel e da API; banco de dados (D1), armazenamento de mídias (R2) e filas</td></tr>
+      <tr><td>DigitalOcean</td><td>Servidor que mantém a sessão do WhatsApp conectada</td></tr>
+      <tr><td>Asaas</td><td>Processamento de pagamentos por cartão de crédito e Pix Automático</td></tr>
+      <tr><td>Resend</td><td>Envio dos e-mails transacionais, como o código de acesso</td></tr>
+      <tr><td>Google</td><td>Login com o Google, apenas se você escolher essa opção</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Também podemos compartilhar dados quando a lei exigir, por ordem judicial ou requisição de autoridade competente, sempre no limite do
+    que for determinado.
+  </p>
+
+  <h2 id="transferencia"><span class="n">{n('transferencia')}.</span>Transferência internacional</h2>
+  <p>
+    Alguns desses fornecedores mantêm servidores fora do Brasil. Os dados tratados na Cloudflare, por exemplo, podem ser armazenados nos
+    Estados Unidos. Essas transferências são feitas com base no artigo 33 da LGPD, com fornecedores que adotam cláusulas contratuais e
+    medidas de segurança compatíveis com o nível de proteção exigido pela lei brasileira.
+  </p>
+
+  <h2 id="retencao"><span class="n">{n('retencao')}.</span>Por quanto tempo guardamos</h2>
+  <table>
+    <thead>
+      <tr><th>Dado</th><th>Prazo</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Mensagens e mídias</td><td>90 dias a partir do envio ou recebimento</td></tr>
+      <tr><td>Logs de requisições da API</td><td>30 dias</td></tr>
+      <tr><td>Registros de entrega de webhooks</td><td>30 dias</td></tr>
+      <tr><td>Tudo o que pertence a um número removido ou cortado por falta de pagamento</td><td>Apagado 30 dias depois da remoção ou do corte</td></tr>
+      <tr><td>Sessão do WhatsApp</td><td>Apagada quando o número é desconectado por falta de pagamento ou removido</td></tr>
+      <tr><td>Dados da conta e de cobrança</td><td>Enquanto a conta existir e, depois, pelo prazo exigido pela legislação fiscal</td></tr>
+    </tbody>
+  </table>
+  <p>
+    O cliente pode apagar um número conectado a qualquer momento pelo painel, o que remove os dados dele conforme a tabela acima. Para
+    excluir a conta inteira, basta pedir por {LEGAL.privacyEmail}.
+  </p>
+
+  <h2 id="seguranca"><span class="n">{n('seguranca')}.</span>Segurança</h2>
+  <p>Adotamos medidas técnicas e organizacionais para proteger os dados, entre elas:</p>
+  <ul>
+    <li>toda comunicação com o site, o painel e a API é criptografada com TLS;</li>
+    <li>as chaves de API são guardadas apenas como hash: nem nós conseguimos ler a chave depois de criada;</li>
+    <li>os webhooks são assinados com HMAC-SHA256, para que o seu servidor confirme que o evento veio do Avisa;</li>
+    <li>o cookie de sessão é HttpOnly, fora do alcance de scripts da página;</li>
+    <li>o acesso aos sistemas e aos dados é restrito às pessoas que precisam dele para operar o serviço.</li>
+  </ul>
+  <p>
+    Nenhum sistema é totalmente imune a falhas. Se ocorrer um incidente de segurança que possa trazer risco ou dano relevante aos
+    titulares, comunicaremos os clientes afetados e a Autoridade Nacional de Proteção de Dados (ANPD), como determina a LGPD.
+  </p>
+
+  <h2 id="cookies"><span class="n">{n('cookies')}.</span>Cookies e armazenamento no navegador</h2>
+  <ul>
+    <li>
+      <strong>Painel (app.avisa.dev):</strong> usamos um único cookie, <code>avs</code>, essencial para manter você conectado. Ele é
+      HttpOnly e expira em 30 dias. Sem ele não é possível usar o painel.
+    </li>
+    <li>
+      <strong>Site e documentação (avisa.dev):</strong> não usamos cookies de rastreamento, de publicidade nem ferramentas de analytics de
+      terceiros. A documentação guarda no armazenamento local do seu navegador (<code>localStorage</code>) apenas a linguagem de
+      programação escolhida nos exemplos de código, para lembrar a sua preferência. Essa informação não sai do seu navegador.
+    </li>
+  </ul>
+
+  <h2 id="direitos"><span class="n">{n('direitos')}.</span>Seus direitos</h2>
+  <p>Pelo artigo 18 da LGPD, você pode pedir a qualquer momento:</p>
+  <ul>
+    <li>confirmação de que tratamos dados seus e acesso a eles;</li>
+    <li>correção de dados incompletos, inexatos ou desatualizados;</li>
+    <li>anonimização, bloqueio ou eliminação de dados desnecessários, excessivos ou tratados em desacordo com a lei;</li>
+    <li>portabilidade dos dados a outro fornecedor;</li>
+    <li>eliminação dos dados tratados com base no seu consentimento, quando houver;</li>
+    <li>informação sobre com quem compartilhamos os seus dados;</li>
+    <li>revisão de decisões tomadas unicamente com base em tratamento automatizado;</li>
+    <li>oposição a tratamento feito em desacordo com a lei.</li>
+  </ul>
+  <p>
+    Envie o pedido para <a href={`mailto:${LEGAL.privacyEmail}`}>{LEGAL.privacyEmail}</a>. Respondemos em até
+    <strong>15 dias</strong>. Podemos pedir uma confirmação de identidade antes de atender, para proteger os seus dados. Alguns dados
+    podem ser mantidos mesmo após um pedido de eliminação quando a lei exigir, como registros fiscais.
+  </p>
+  <p>
+    Se os seus dados chegaram ao Avisa por meio de um cliente (por exemplo, porque você conversou com um número conectado), veja a
+    <a href="#papeis">seção {n('papeis')}</a>. Você também pode apresentar reclamação à ANPD.
+  </p>
+
+  <h2 id="alteracoes"><span class="n">{n('alteracoes')}.</span>Alterações desta política</h2>
+  <p>
+    Podemos atualizar esta política quando o serviço, os fornecedores ou a lei mudarem. A data da versão em vigor fica no topo desta
+    página. Mudanças relevantes serão avisadas aos clientes por e-mail ou no painel antes de entrarem em vigor.
+  </p>
+
+  <h2 id="contato"><span class="n">{n('contato')}.</span>Contato e encarregado</h2>
+  <ul>
+    <li>Encarregado pelo tratamento de dados pessoais (DPO): <a href={`mailto:${LEGAL.privacyEmail}`}>{LEGAL.privacyEmail}</a></li>
+    <li>Outros assuntos: <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a></li>
+    <li>{LEGAL.company}, CNPJ {LEGAL.cnpj}, {LEGAL.city}</li>
+  </ul>
+</Legal>

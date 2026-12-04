@@ -1,0 +1,296 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { LEGAL } from '../lib/legal';
+
+const sections = [
+  { id: 'quem-somos', title: 'Quem somos e aceitação' },
+  { id: 'o-servico', title: 'O que é o Avisa' },
+  { id: 'nao-oficial', title: 'API não oficial e risco de banimento' },
+  { id: 'conta', title: 'Conta, acesso e chaves de API' },
+  { id: 'teste-gratis', title: 'Teste grátis' },
+  { id: 'planos', title: 'Planos, preços e pagamento' },
+  { id: 'cancelamento', title: 'Cancelamento, arrependimento e reembolso' },
+  { id: 'atraso', title: 'Pagamento em atraso' },
+  { id: 'uso-aceitavel', title: 'Uso aceitável' },
+  { id: 'dados', title: 'Dados pessoais' },
+  { id: 'disponibilidade', title: 'Disponibilidade do serviço' },
+  { id: 'responsabilidade', title: 'Limitação de responsabilidade' },
+  { id: 'suspensao', title: 'Suspensão e encerramento' },
+  { id: 'propriedade', title: 'Propriedade intelectual' },
+  { id: 'alteracoes', title: 'Alterações destes termos' },
+  { id: 'lei-foro', title: 'Lei aplicável e foro' },
+  { id: 'contato', title: 'Contato' },
+];
+const n = (id: string) => sections.findIndex((s) => s.id === id) + 1;
+---
+
+<Legal
+  title="Termos de Uso"
+  description="Termos de Uso do Avisa, API não oficial de WhatsApp para desenvolvedores: planos, pagamento, cancelamento, uso aceitável e responsabilidades."
+  lead="As regras para usar o Avisa: o que oferecemos, o que você pode e não pode fazer com a API, como funcionam cobrança e cancelamento, e quem responde pelo quê."
+  updated={LEGAL.updated}
+  sections={sections}
+  other={{ href: '/privacidade', label: 'Política de Privacidade' }}
+>
+  <ul slot="resumo">
+    <li>O Avisa é uma API <strong>não oficial</strong> de WhatsApp, sem vínculo com a Meta. Se o WhatsApp banir o seu número, não conseguimos reverter.</li>
+    <li><strong>Spam, disparo em massa e mensagens não solicitadas são proibidos.</strong> Quem descumprir pode ter a conta suspensa.</li>
+    <li>R$ 47 por mês ou R$ 397 por ano, por número, com renovação automática. Você cancela pelo painel quando quiser.</li>
+    <li>Na primeira contratação, você tem 7 dias para desistir com reembolso integral.</li>
+    <li>Você é o responsável pelas mensagens que envia e pelos dados dos seus contatos.</li>
+  </ul>
+
+  <h2 id="quem-somos"><span class="n">{n('quem-somos')}.</span>Quem somos e aceitação</h2>
+  <p>
+    O Avisa é um serviço fornecido pela <strong>{LEGAL.company}</strong>, inscrita no CNPJ {LEGAL.cnpj}, com sede em {LEGAL.city}
+    (“Avisa”, “nós”). Estes Termos de Uso regem o uso do site <a href="/">avisa.dev</a>, do painel em
+    <a href={LEGAL.appUrl}>app.avisa.dev</a>, da API em <code>{LEGAL.apiBase}</code> e dos webhooks (em conjunto, o “serviço”).
+  </p>
+  <p>
+    Ao criar uma conta ou usar o serviço, você (“cliente”, “você”) declara que leu e aceita estes termos e a
+    <a href="/privacidade">Política de Privacidade</a>. Se você usa o Avisa em nome de uma empresa, declara que tem poderes para
+    aceitá-los em nome dela. Se não concordar com algum ponto, não use o serviço.
+  </p>
+
+  <h2 id="o-servico"><span class="n">{n('o-servico')}.</span>O que é o Avisa</h2>
+  <p>
+    O Avisa permite conectar um número de WhatsApp lendo um QR code, da mesma forma que se conecta o WhatsApp Web. A sessão desse número
+    fica ativa em servidor contratado por nós e, a partir dela, você envia e recebe mensagens pela nossa API REST e recebe eventos por
+    webhooks no endereço que indicar.
+  </p>
+  <p>
+    O serviço é voltado a desenvolvedores e a quem cria sistemas com ajuda de IA. As funcionalidades, os formatos de requisição e os
+    limites técnicos (como o limite de envio por segundo) estão descritos na <a href="/docs">documentação</a> e em
+    <a href="/docs/limits">Limites</a>, que fazem parte destes termos.
+  </p>
+
+  <h2 id="nao-oficial"><span class="n">{n('nao-oficial')}.</span>API não oficial e risco de banimento</h2>
+  <div class="note">
+    <p>
+      <strong>O Avisa não é a API oficial do WhatsApp</strong> e não tem nenhum vínculo, parceria ou autorização da Meta Platforms, Inc.
+      ou do WhatsApp. WhatsApp é marca registrada da Meta.
+    </p>
+  </div>
+  <p>Ao usar o serviço, você reconhece que:</p>
+  <ul>
+    <li>
+      o WhatsApp não autoriza formalmente esse tipo de conexão e pode, a qualquer momento, alterar o seu funcionamento, desconectar a
+      sessão ou restringir e banir o número;
+    </li>
+    <li>
+      o risco de banimento ou restrição do número é <strong>seu</strong>, principalmente quando o uso contraria as regras do WhatsApp,
+      como spam, disparo em massa, listas compradas ou volume alto de denúncias;
+    </li>
+    <li>não temos meios de desfazer um banimento, recuperar um número bloqueado nem garantir a entrega de uma mensagem;</li>
+    <li>
+      o banimento ou a desconexão do número por decisão do WhatsApp não gera direito a reembolso nem a indenização, salvo o direito de
+      arrependimento previsto na <a href="#cancelamento">seção {n('cancelamento')}</a>.
+    </li>
+  </ul>
+  <p>
+    Para reduzir esse risco, siga as <a href="/docs/guides/avoid-ban">boas práticas para não ser banido</a>. Se o seu caso é campanha de
+    marketing ou alto volume, o caminho adequado é a API oficial do WhatsApp, oferecida por parceiros da Meta.
+  </p>
+
+  <h2 id="conta"><span class="n">{n('conta')}.</span>Conta, acesso e chaves de API</h2>
+  <p>
+    Para usar o Avisa você precisa de uma conta. O cadastro é feito só com o e-mail, confirmado por um código de 6 dígitos enviado para
+    ele, ou com login pelo Google. O acesso ao painel fica ativo por meio de um cookie de sessão válido por 30 dias.
+  </p>
+  <p>Você se compromete a:</p>
+  <ul>
+    <li>informar dados verdadeiros e mantê-los atualizados, inclusive os dados de cobrança;</li>
+    <li>conectar apenas números de WhatsApp que sejam seus ou que você esteja autorizado a usar;</li>
+    <li>
+      guardar suas chaves de API em segredo, sempre no servidor, nunca no front-end ou em repositório público. Quem tiver a chave consegue
+      enviar mensagens em seu nome;
+    </li>
+    <li>revogar e trocar uma chave pelo painel assim que suspeitar de vazamento, e nos avisar em {LEGAL.email};</li>
+    <li>responder por tudo o que for feito com a sua conta, as suas chaves e os seus números conectados.</li>
+  </ul>
+
+  <h2 id="teste-gratis"><span class="n">{n('teste-gratis')}.</span>Teste grátis</h2>
+  <p>
+    Novas contas podem testar o serviço gratuitamente por <strong>3 dias ou 50 mensagens enviadas, o que vier primeiro</strong>, sem
+    cadastrar cartão. O teste vale uma única vez por conta e por número de telefone. Criar contas ou usar números diferentes para obter
+    novos testes é proibido e pode levar à suspensão das contas envolvidas.
+  </p>
+  <p>Ao fim do teste, o envio pela API fica bloqueado até que você contrate um plano para o número.</p>
+
+  <h2 id="planos"><span class="n">{n('planos')}.</span>Planos, preços e pagamento</h2>
+  <p>A cobrança é feita <strong>por número de WhatsApp conectado</strong>:</p>
+  <table>
+    <thead>
+      <tr><th>Plano</th><th>Preço</th><th>Oferta de boas-vindas</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Mensal</td><td>R$ 47 por mês</td><td>R$ 37 no 1º mês</td></tr>
+      <tr><td>Anual</td><td>R$ 397 por ano</td><td>R$ 297 no 1º ano</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li>
+      <strong>Oferta de boas-vindas.</strong> Vale uma única vez por conta, apenas para o primeiro período contratado. Na renovação seguinte
+      passa a valer o preço normal do plano.
+    </li>
+    <li>
+      <strong>Formas de pagamento.</strong> Cartão de crédito ou Pix Automático. Os pagamentos são processados pelo Asaas, nosso parceiro
+      de cobrança. Não armazenamos o número do seu cartão.
+    </li>
+    <li>
+      <strong>Renovação automática.</strong> A assinatura é renovada automaticamente ao fim de cada período (mensal ou anual), com cobrança
+      na forma de pagamento cadastrada, até que você cancele.
+    </li>
+    <li>
+      <strong>Mudança de preço.</strong> Se alterarmos os preços, avisaremos por e-mail com pelo menos 30 dias de antecedência. O novo
+      valor vale a partir da renovação seguinte ao aviso, e você pode cancelar antes dela.
+    </li>
+  </ul>
+
+  <h2 id="cancelamento"><span class="n">{n('cancelamento')}.</span>Cancelamento, arrependimento e reembolso</h2>
+  <p>
+    Você pode cancelar a assinatura de qualquer número a qualquer momento, pelo painel, sem multa e sem precisar falar com ninguém. O
+    cancelamento interrompe as próximas renovações, e o número continua funcionando até o fim do período já pago.
+  </p>
+  <p>
+    Fora do caso abaixo, <strong>não há reembolso proporcional</strong> do período em curso, seja no plano mensal ou no anual.
+  </p>
+  <h3>Direito de arrependimento</h3>
+  <p>
+    Como a contratação é feita pela internet, você pode desistir da <strong>primeira contratação</strong> em até 7 dias corridos a contar do
+    pagamento, conforme o artigo 49 do Código de Defesa do Consumidor. Nesse caso, devolvemos o valor pago integralmente, pela mesma forma
+    de pagamento. Para exercer esse direito, cancele pelo painel e escreva para {LEGAL.email} dentro do prazo.
+  </p>
+
+  <h2 id="atraso"><span class="n">{n('atraso')}.</span>Pagamento em atraso</h2>
+  <p>Se a cobrança de renovação não for paga no vencimento:</p>
+  <ol>
+    <li>o envio pela API passa a responder com o erro <code>402 payment_required</code>;</li>
+    <li>o número continua conectado por um período de carência de <strong>3 dias</strong>;</li>
+    <li>
+      terminada a carência sem pagamento, o número é desconectado e a sessão do WhatsApp é apagada dos nossos servidores. Para voltar a
+      usar, será preciso pagar e ler o QR code novamente;
+    </li>
+    <li>
+      as mensagens, mídias, contatos e demais dados desse número são apagados 30 dias depois do corte, conforme a
+      <a href="/privacidade#retencao">Política de Privacidade</a>.
+    </li>
+  </ol>
+
+  <h2 id="uso-aceitavel"><span class="n">{n('uso-aceitavel')}.</span>Uso aceitável</h2>
+  <p>
+    Use o Avisa para conversar com pessoas que esperam falar com você: clientes, pacientes, alunos, fornecedores. É proibido usar o
+    serviço para:
+  </p>
+  <ul>
+    <li>enviar spam ou mensagens não solicitadas em massa, inclusive para listas compradas, raspadas ou geradas automaticamente;</li>
+    <li>enviar conteúdo ilegal, inclusive conteúdo que viole direitos de terceiros ou envolva exploração de crianças e adolescentes;</li>
+    <li>aplicar fraudes, golpes ou phishing, ou se passar por outra pessoa ou empresa;</li>
+    <li>assediar, ameaçar, discriminar ou perseguir qualquer pessoa;</li>
+    <li>
+      tratar dados pessoais de terceiros em desacordo com a Lei Geral de Proteção de Dados (LGPD), por exemplo enviando mensagens para quem
+      não autorizou o contato ou pediu para não ser mais contatado;
+    </li>
+    <li>distribuir malware, links maliciosos ou qualquer código que comprometa dispositivos ou sistemas;</li>
+    <li>
+      burlar os limites técnicos do serviço, interferir no seu funcionamento, tentar acessar dados de outros clientes ou revender o acesso
+      sem nossa autorização por escrito.
+    </li>
+  </ul>
+  <p>
+    Você é o único responsável pelo conteúdo das mensagens que envia e pela forma como obteve os contatos dos destinatários. Se recebermos
+    denúncia ou identificarmos uso proibido, podemos agir conforme a <a href="#suspensao">seção {n('suspensao')}</a>.
+  </p>
+
+  <h2 id="dados"><span class="n">{n('dados')}.</span>Dados pessoais</h2>
+  <p>
+    O tratamento de dados pessoais no Avisa está descrito na <a href="/privacidade">Política de Privacidade</a>. Em resumo, para fins da
+    LGPD:
+  </p>
+  <ul>
+    <li>
+      sobre as <strong>mensagens, contatos e grupos</strong> do número que você conecta, <strong>você é o controlador</strong> e o Avisa é o
+      operador: tratamos esses dados apenas para prestar o serviço e segundo as suas instruções, dadas pelo uso da API e do painel;
+    </li>
+    <li>sobre os seus <strong>dados de cadastro e de cobrança</strong>, o Avisa é o controlador.</li>
+  </ul>
+  <p>
+    Como controlador, cabe a você ter base legal para enviar mensagens e tratar os dados dos seus contatos, informá-los sobre esse
+    tratamento e atender aos pedidos deles. Se um titular nos procurar sobre dados que tratamos em seu nome, encaminharemos o pedido a você
+    e ajudaremos no que estiver ao nosso alcance.
+  </p>
+
+  <h2 id="disponibilidade"><span class="n">{n('disponibilidade')}.</span>Disponibilidade do serviço</h2>
+  <p>
+    Trabalhamos para manter o Avisa no ar e funcionando bem, mas o serviço é oferecido <strong>“como está”</strong>, sem garantia de
+    disponibilidade, de tempo de resposta ou de entrega das mensagens. Não oferecemos acordo de nível de serviço (SLA).
+  </p>
+  <p>
+    O serviço pode ficar indisponível por manutenção, falhas de fornecedores, mudanças feitas pelo WhatsApp ou outros motivos fora do
+    nosso controle. Podemos também alterar, incluir ou remover funcionalidades. Mudanças que quebrem a compatibilidade da API serão
+    avisadas com antecedência razoável, salvo quando forem necessárias por segurança ou por mudança do próprio WhatsApp.
+  </p>
+
+  <h2 id="responsabilidade"><span class="n">{n('responsabilidade')}.</span>Limitação de responsabilidade</h2>
+  <p>Na máxima extensão permitida pela lei, o Avisa não responde por:</p>
+  <ul>
+    <li>banimento, restrição ou desconexão do número por decisão do WhatsApp;</li>
+    <li>mensagens não entregues, atrasadas ou entregues fora de ordem, e eventos de webhook não recebidos pelo seu sistema;</li>
+    <li>conteúdo das mensagens enviadas por você e consequências desse envio;</li>
+    <li>uso indevido das suas chaves de API por terceiros, quando a chave vazar por responsabilidade sua;</li>
+    <li>lucros cessantes, perda de receita, de clientes ou de oportunidades, e outros danos indiretos.</li>
+  </ul>
+  <p>
+    Em qualquer caso, a responsabilidade total do Avisa perante você fica limitada ao <strong>valor que você nos pagou nos 12 meses
+    anteriores</strong> ao fato que deu origem ao pedido. Essa limitação não se aplica quando a lei não permitir, como nos casos de dolo.
+  </p>
+  <p>
+    Você se compromete a ressarcir o Avisa por prejuízos, multas e condenações que decorrerem do uso do serviço em desacordo com estes
+    termos ou com a lei, inclusive reclamações de destinatários das suas mensagens.
+  </p>
+
+  <h2 id="suspensao"><span class="n">{n('suspensao')}.</span>Suspensão e encerramento</h2>
+  <p>
+    Podemos suspender o envio de mensagens, desconectar números ou encerrar a conta, com ou sem aviso prévio conforme a gravidade, quando
+    houver violação destes termos, uso proibido, denúncia consistente, risco à segurança do serviço ou de terceiros, ou determinação
+    legal ou judicial. Sempre que possível, avisaremos antes e daremos a chance de corrigir o problema.
+  </p>
+  <p>
+    Encerramentos por violação destes termos não dão direito a reembolso. Se encerrarmos o serviço por decisão nossa, sem culpa sua,
+    devolveremos o valor proporcional ao período pago e não usado.
+  </p>
+  <p>
+    Você também pode, a qualquer momento, apagar um número conectado pelo painel ou pedir a exclusão da sua conta por
+    {LEGAL.email}.
+  </p>
+
+  <h2 id="propriedade"><span class="n">{n('propriedade')}.</span>Propriedade intelectual</h2>
+  <p>
+    A marca Avisa, o site, o painel, a API, a documentação e o software que os compõem pertencem à {LEGAL.company}. Estes termos dão a você
+    uma licença pessoal, não exclusiva e intransferível para usar o serviço enquanto a sua conta estiver ativa. Os exemplos de código e os
+    prompts da documentação podem ser copiados e usados livremente nos seus projetos.
+  </p>
+  <p>As mensagens, mídias e dados que você envia ou recebe pelo serviço continuam sendo seus ou dos seus contatos.</p>
+
+  <h2 id="alteracoes"><span class="n">{n('alteracoes')}.</span>Alterações destes termos</h2>
+  <p>
+    Podemos atualizar estes termos para refletir mudanças no serviço ou na lei. A data da versão em vigor fica no topo desta página.
+    Mudanças relevantes serão avisadas por e-mail ou no painel com pelo menos 15 dias de antecedência. Se você continuar usando o serviço
+    depois que a nova versão entrar em vigor, ela passa a valer para você. Se não concordar, pode cancelar antes.
+  </p>
+
+  <h2 id="lei-foro"><span class="n">{n('lei-foro')}.</span>Lei aplicável e foro</h2>
+  <p>
+    Estes termos são regidos pelas leis do Brasil. Fica eleito o foro da comarca de <strong>Betim, Minas Gerais</strong>, para resolver
+    qualquer questão relacionada a eles. Se você contratou como consumidor, pode propor a ação no foro do seu domicílio, como garante o
+    Código de Defesa do Consumidor.
+  </p>
+
+  <h2 id="contato"><span class="n">{n('contato')}.</span>Contato</h2>
+  <p>Dúvidas sobre estes termos, cobrança ou o serviço:</p>
+  <ul>
+    <li>E-mail: <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a></li>
+    <li>Privacidade e dados pessoais: <a href={`mailto:${LEGAL.privacyEmail}`}>{LEGAL.privacyEmail}</a></li>
+    <li>{LEGAL.company}, CNPJ {LEGAL.cnpj}, {LEGAL.city}</li>
+  </ul>
+</Legal>

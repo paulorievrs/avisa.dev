@@ -206,3 +206,68 @@ test.describe('layout', () => {
     await expect(page).toHaveURL(/\/docs\/api\/groups$/);
   });
 });
+
+test.describe('páginas legais', () => {
+  const PAGES = [
+    { path: '/termos', h1: 'Termos de Uso', other: '/privacidade' },
+    { path: '/privacidade', h1: 'Política de Privacidade', other: '/termos' },
+  ] as const;
+
+  for (const p of PAGES) {
+    test(`${p.path} abre, tem h1, data e sumário com âncoras válidas`, async ({ page }) => {
+      const errors = trackErrors(page);
+      const res = await page.goto(p.path);
+      expect(res?.status()).toBe(200);
+      await expect(page.locator('h1')).toHaveText(p.h1);
+      await expect(page.getByTestId('legal-updated')).toHaveText('Última atualização: 4 de dezembro de 2026');
+      await expect(page.locator('main')).toContainText('P.R.O TECNOLOGIA');
+      await expect(page.locator('main')).toContainText('37.302.421/0001-87');
+      await expect(page.locator('body')).not.toContainText(/evolution|rascunho|consulte um advogado/i);
+
+      const toc = page.getByTestId('legal-toc');
+      const anchors = await toc.locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
+      expect(anchors.length).toBeGreaterThan(8);
+      for (const a of anchors) await expect(page.locator(`h2${a}`), a).toHaveCount(1);
+      await toc.locator('a').nth(2).click();
+      await expect(page).toHaveURL(new RegExp(`${anchors[2]}$`));
+
+      const hrefs = await page.locator('main a[href^="/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
+      expect(hrefs).toContain(p.other);
+      for (const h of new Set(hrefs.map((h) => h.split('#')[0]))) {
+        expect((await page.request.get(h)).status(), h).toBe(200);
+      }
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test('links do footer levam às páginas legais', async ({ page }) => {
+    await page.goto('/');
+    const legal = page.getByTestId('footer-legal');
+    await legal.getByRole('link', { name: 'Termos de Uso' }).click();
+    await expect(page).toHaveURL(/\/termos$/);
+    await expect(page.locator('h1')).toHaveText('Termos de Uso');
+    await page.getByTestId('footer-legal').getByRole('link', { name: 'Privacidade' }).click();
+    await expect(page).toHaveURL(/\/privacidade$/);
+    await expect(page.locator('h1')).toHaveText('Política de Privacidade');
+  });
+
+  test('estão no sitemap', async ({ request }) => {
+    const index = await (await request.get('/sitemap-index.xml')).text();
+    const files = [...index.matchAll(/<loc>https:\/\/avisa\.dev(\/[^<]+)<\/loc>/g)].map((m) => m[1]);
+    const all = (await Promise.all(files.map(async (f) => (await request.get(f)).text()))).join('');
+    expect(all).toContain('https://avisa.dev/termos<');
+    expect(all).toContain('https://avisa.dev/privacidade<');
+  });
+
+  for (const width of [375, 1440]) {
+    test(`sem rolagem horizontal e screenshots em ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      for (const name of ['termos', 'privacidade']) {
+        await page.goto(`/${name}`, { waitUntil: 'networkidle' });
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(overflow, `${name} @ ${width}px`).toBeLessThanOrEqual(0);
+        await page.screenshot({ path: `tests/screenshots/${name}-${width}.png`, fullPage: true });
+      }
+    });
+  }
+});

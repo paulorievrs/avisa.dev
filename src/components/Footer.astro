@@ -61,7 +61,13 @@ const cols = [
     }
   </div>
   <div class="mx-auto flex max-w-6xl flex-col gap-2 border-t border-line px-5 py-6 text-xs text-subtle sm:flex-row sm:justify-between sm:px-6">
-    <p>© {new Date().getFullYear()} Avisa. Todos os direitos reservados.</p>
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+      <p>© {new Date().getFullYear()} Avisa. Todos os direitos reservados.</p>
+      <nav aria-label="Legal" class="flex gap-4" data-testid="footer-legal">
+        <a href="/termos" class="transition-colors hover:text-fg">Termos de Uso</a>
+        <a href="/privacidade" class="transition-colors hover:text-fg">Privacidade</a>
+      </nav>
+    </div>
     <p>WhatsApp é marca registrada da Meta Platforms, Inc. O Avisa não tem vínculo com a Meta.</p>
   </div>
 </footer>

@@ -9,7 +9,7 @@ export const FAQ: Array<{ q: string; a: string }> = [
   },
   {
     q: 'Posso usar para disparo em massa ou campanha de marketing?',
-    a: 'Não. Os termos de uso proíbem spam e o limite de 1 mensagem por segundo por número existe para proteger o seu número. Para campanhas e alto volume, o caminho certo é a API oficial do WhatsApp por um parceiro da Meta.',
+    a: 'Não. Os <a href="/termos#uso-aceitavel">termos de uso</a> proíbem spam e o limite de 1 mensagem por segundo por número existe para proteger o seu número. Para campanhas e alto volume, o caminho certo é a API oficial do WhatsApp por um parceiro da Meta.',
   },
   {
     q: 'Funciona com WhatsApp comum ou precisa ser Business?',
@@ -25,7 +25,7 @@ export const FAQ: Array<{ q: string; a: string }> = [
   },
   {
     q: 'Como eu pago e como cancelo?',
-    a: 'R$ 47 por mês ou R$ 397 por ano, por número conectado, no cartão de crédito ou Pix recorrente. Você cancela pelo painel quando quiser.',
+    a: 'R$ 47 por mês ou R$ 397 por ano, por número conectado, no cartão de crédito ou Pix recorrente. Você cancela pelo painel quando quiser e o número funciona até o fim do período pago. Os detalhes estão nos <a href="/termos#cancelamento">termos de uso</a>.',
   },
   {
     q: 'O que acontece se o pagamento atrasar?',
@@ -33,7 +33,7 @@ export const FAQ: Array<{ q: string; a: string }> = [
   },
   {
     q: 'Vocês guardam as minhas mensagens?',
-    a: 'Sim, para você consultar e buscar o histórico pelo painel e pela API: 90 dias com o número ativo, 30 dias depois do cancelamento. O conteúdo não vai para logs e excluir a conta apaga tudo.',
+    a: 'Sim, para você consultar e buscar o histórico pelo painel e pela API: 90 dias com o número ativo, 30 dias depois do cancelamento. O conteúdo não vai para logs e excluir a conta apaga tudo. Veja a <a href="/privacidade">política de privacidade</a>.',
   },
   {
     q: 'Funciona com Lovable, Bolt, n8n ou o meu backend?',
