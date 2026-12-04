@@ -11,6 +11,15 @@
         ],
         "createdAt": "2026-12-04T15:41:38.663Z",
         "reason": "brief do agente principal pede seguir de perto o Resend; o gradiente é branco→branco translúcido idêntico ao .effect-font-gradient do resend.com, não colorido"
+      },
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "files": [
+          "src/styles/global.css"
+        ],
+        "createdAt": "2026-12-04T15:55:57.403Z",
+        "reason": "brief manda seguir de perto o Resend; o CSS do resend.com usa Inter ('Inter Website') como fonte de texto"
       }
     ]
   }
