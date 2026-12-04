@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const font = (f) => `data:font/woff2;base64,${readFileSync(`${root}public/fonts/${f}`).toString('base64')}`;
-const mark = `<svg width="56" height="56" viewBox="0 0 24 24" fill="#fff"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h7.2a.8.8 0 0 1 .6 1.3A5 5 0 0 0 20 12.6a.8.8 0 0 1 1 .8V17.5a2.5 2.5 0 0 1-2.5 2.5H9l-4.2 2.6A.5.5 0 0 1 4 22.2V6.5Z"/><circle cx="19" cy="5" r="3"/></svg>`;
+const mark = `<svg width="60" height="60" viewBox="0 0 32 32" fill="none"><path d="M23 16.2a8.6 8.6 0 1 1-3.2-6.7" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M8.6 22.8 6.2 27l4.9-1.7" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 12v13" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="25.5" cy="6.5" r="3.3" fill="#5ee38f"/></svg>`;
 const base = `
 @font-face{font-family:F;src:url(${font('fraunces.woff2')})}
 @font-face{font-family:I;src:url(${font('inter.woff2')})}
