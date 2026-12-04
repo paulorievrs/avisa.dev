@@ -17,7 +17,8 @@ if (!result.valid) {
 const CONTRACT = [
   'POST /numbers', 'GET /numbers', 'GET /numbers/{id}', 'GET /numbers/{id}/qr',
   'POST /numbers/{id}/reconnect', 'POST /numbers/{id}/disconnect', 'DELETE /numbers/{id}',
-  'POST /messages', 'GET /messages', 'GET /messages/{id}', 'POST /messages/{id}/read', 'GET /media/{id}',
+  'POST /messages', 'GET /messages', 'GET /messages/{id}', 'POST /messages/{id}/read', 'GET /media/{id}', 'POST /media',
+  'GET /chats', 'POST /chats/read', 'POST /chats/unread',
   'GET /contacts', 'GET /contacts/{phone}', 'GET /contacts/{phone}/photo',
   'POST /checks',
   'GET /groups', 'POST /groups', 'GET /groups/{id}', 'POST /groups/{id}/participants',

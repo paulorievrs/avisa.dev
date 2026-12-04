@@ -85,7 +85,7 @@ Idempotency-Key: pedido-4821
 
 ## Enviar imagem
 
-`POST /messages` com `image: { url, caption? }`. A `url` precisa ser pública (HTTPS).
+`POST /messages` com `image: { url, caption? }`. A `url` precisa ser pública (HTTPS). Se o arquivo está no seu servidor ou no computador do usuário, faça o [upload](#enviar-arquivo-do-computador) e mande `image: { media_id, caption? }` no lugar da `url`. Isso vale também para `video`, `audio` e `document`.
 
 ```avisa-request
 POST /messages
@@ -164,7 +164,8 @@ Histórico de mensagens enviadas e recebidas, das mais novas para as mais antiga
 | Parâmetro | Descrição |
 |---|---|
 | `number_id` | Só mensagens deste número |
-| `contact` | Só a conversa com este telefone |
+| `contact` | Só a conversa com este telefone (ou id de grupo `grp_...`) |
+| `chat` | Só a conversa com este `jid` (ex.: `5531999999999@s.whatsapp.net`), como vem em [Conversas](/docs/api/chats) |
 | `direction` | `in` ou `out` |
 | `status` | `queued`, `sent`, `delivered`, `read`, `failed` ou `received` |
 | `q` | Busca no texto |
@@ -200,6 +201,83 @@ Marca uma mensagem recebida como lida no WhatsApp (os dois tracinhos azuis).
 
 ```avisa-request
 POST /messages/msg_9k2j4h6g/read
+```
+
+## Enviar arquivo do computador
+
+`POST /media` (multipart/form-data)
+
+Quando o arquivo não tem URL pública (foto tirada no celular, PDF gerado no seu servidor, áudio gravado no navegador), suba antes para o Avisa e envie pelo `media_id`.
+
+| Campo | Tipo | |
+|---|---|---|
+| `file` | arquivo | Obrigatório. Até 16 MB |
+| `number_id` | string | Obrigatório. Número que vai enviar |
+
+```bash title="cURL"
+curl https://api.avisa.dev/v1/media \
+  -H "Authorization: Bearer $AVISA_API_KEY" \
+  -F number_id=num_8f2k1c9d \
+  -F file=@proposta.pdf
+```
+
+```js title="JavaScript"
+import { readFile } from 'node:fs/promises';
+
+const form = new FormData();
+form.set('number_id', 'num_8f2k1c9d');
+form.set('file', new Blob([await readFile('proposta.pdf')], { type: 'application/pdf' }), 'proposta.pdf');
+
+const res = await fetch('https://api.avisa.dev/v1/media', {
+  method: 'POST',
+  headers: { Authorization: `Bearer ${process.env.AVISA_API_KEY}` },
+  body: form,
+});
+const media = await res.json();
+if (!res.ok) throw new Error(media.error.message);
+```
+
+```python title="Python"
+import os
+import requests
+
+res = requests.post(
+    "https://api.avisa.dev/v1/media",
+    headers={"Authorization": f"Bearer {os.environ['AVISA_API_KEY']}"},
+    data={"number_id": "num_8f2k1c9d"},
+    files={"file": ("proposta.pdf", open("proposta.pdf", "rb"), "application/pdf")},
+)
+res.raise_for_status()
+media = res.json()
+```
+
+```php title="PHP"
+<?php
+$ch = curl_init('https://api.avisa.dev/v1/media');
+curl_setopt_array($ch, [
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . getenv('AVISA_API_KEY')],
+    CURLOPT_POSTFIELDS => ['number_id' => 'num_8f2k1c9d', 'file' => new CURLFile('proposta.pdf', 'application/pdf')],
+]);
+$media = json_decode(curl_exec($ch), true);
+curl_close($ch);
+```
+
+```json title="Resposta 201"
+{
+  "id": "med_7h3k9p2x",
+  "url": "https://api.avisa.dev/v1/media/med_7h3k9p2x?exp=1796410000&sig=…",
+  "mime_type": "application/pdf",
+  "filename": "proposta.pdf",
+  "size": 48213
+}
+```
+
+Depois envie com o `media_id`. Para `document`, o `filename` é opcional e usa o nome do upload. Áudio enviado assim chega como mensagem de voz; WebM, OGG, MP3 e M4A funcionam.
+
+```avisa-request
+POST /messages
+{ "to": "5531999999999", "document": { "media_id": "med_7h3k9p2x", "caption": "Segue a proposta" } }
 ```
 
 ## Baixar mídia

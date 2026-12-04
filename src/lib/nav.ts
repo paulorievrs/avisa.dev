@@ -27,6 +27,7 @@ export const NAV: NavGroup[] = [
     items: [
       { slug: 'api/numbers', label: 'Números' },
       { slug: 'api/messages', label: 'Mensagens' },
+      { slug: 'api/chats', label: 'Conversas' },
       { slug: 'api/contacts', label: 'Contatos' },
       { slug: 'api/checks', label: 'Verificar números' },
       { slug: 'api/groups', label: 'Grupos' },

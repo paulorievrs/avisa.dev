@@ -89,10 +89,12 @@ const ERROR_CODES: Array<[number, string, string]> = [
 
 const mediaUrl = (withCaption: boolean, extra: Record<string, unknown> = {}) => ({
   type: 'object',
-  required: ['url'],
+  description: 'Informe `url` (arquivo público) ou `media_id` (arquivo enviado antes por POST /media).',
+  oneOf: [{ required: ['url'] }, { required: ['media_id'] }],
   additionalProperties: false,
   properties: {
     url: str('URL pública (HTTPS) do arquivo.', { format: 'uri' }),
+    media_id: str('Id de uma mídia enviada por POST /media (med_...).'),
     ...(withCaption ? { caption: str('Legenda.') } : {}),
     ...extra,
   },
@@ -124,6 +126,7 @@ export function buildOpenApi() {
     tags: [
       { name: 'Numbers', description: 'Números de WhatsApp conectados' },
       { name: 'Messages', description: 'Envio e histórico de mensagens' },
+      { name: 'Chats', description: 'Conversas: lista agrupada, não lidas, marcar como lida' },
       { name: 'Media', description: 'Arquivos de mídia' },
       { name: 'Contacts', description: 'Contatos' },
       { name: 'Checks', description: 'Verificar se telefones têm WhatsApp' },
@@ -262,7 +265,8 @@ export function buildOpenApi() {
           description: 'Histórico de mensagens, das mais novas para as mais antigas, com busca no texto.',
           parameters: [
             { name: 'number_id', in: 'query', schema: { type: 'string' } },
-            { name: 'contact', in: 'query', description: 'Telefone do contato.', schema: { type: 'string' } },
+            { name: 'contact', in: 'query', description: 'Telefone do contato ou id do grupo (grp_...).', schema: { type: 'string' } },
+            { name: 'chat', in: 'query', description: 'jid da conversa (ex.: 5531999999999@s.whatsapp.net), como vem em GET /chats.', schema: { type: 'string' } },
             { name: 'direction', in: 'query', schema: { type: 'string', enum: ['in', 'out'] } },
             { name: 'status', in: 'query', schema: ref('MessageStatus') },
             { name: 'q', in: 'query', description: 'Busca no texto.', schema: { type: 'string' } },
@@ -297,6 +301,83 @@ export function buildOpenApi() {
           responses: {
             '200': { description: 'Mensagem marcada como lida.', content: json(ref('Message')) },
             ...errorResponses(401, 403, 404, 409, 502),
+          },
+        },
+      },
+      '/chats': {
+        get: {
+          tags: ['Chats'],
+          operationId: 'listChats',
+          summary: 'Listar conversas',
+          description: 'Conversas agrupadas por número e contato/grupo, da mais recente para a mais antiga, com última mensagem e total de não lidas.',
+          parameters: [
+            { name: 'number_id', in: 'query', schema: { type: 'string' } },
+            { name: 'filter', in: 'query', description: 'unread: só não lidas.', schema: { type: 'string', enum: ['unread'] } },
+            { name: 'q', in: 'query', description: 'Nome ou parte do telefone.', schema: { type: 'string' } },
+            { name: 'limit', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 200, default: 100 } },
+          ],
+          responses: {
+            '200': { description: 'Conversas.', content: json({ type: 'object', properties: { data: { type: 'array', items: {
+  type: 'object',
+  properties: {
+    number_id: { type: 'string' },
+    jid: { type: 'string', description: 'Id da conversa no WhatsApp.' },
+    type: { type: 'string', enum: ['contact', 'group'] },
+    group_id: { type: ['string', 'null'] },
+    phone: { type: ['string', 'null'] },
+    name: { type: ['string', 'null'] },
+    photo_url: { type: ['string', 'null'] },
+    unread_count: { type: 'integer' },
+    marked_unread: { type: 'boolean' },
+    read_at: { type: ['string', 'null'], format: 'date-time' },
+    last_at: { type: 'string', format: 'date-time' },
+    last_message: { anyOf: [ref('Message'), { type: 'null' }] },
+  },
+} } } }) },
+            ...errorResponses(401),
+          },
+        },
+      },
+      '/chats/read': {
+        post: {
+          tags: ['Chats'],
+          operationId: 'markChatRead',
+          summary: 'Marcar conversa como lida',
+          description: 'Zera as não lidas e envia a confirmação de leitura ao WhatsApp.',
+          requestBody: { required: true, content: json({ type: 'object', required: ['number_id', 'jid'], properties: { number_id: { type: 'string' }, jid: { type: 'string' } } }) },
+          responses: { '200': { description: 'Conversa lida.', content: json({ type: 'object', properties: { number_id: { type: 'string' }, jid: { type: 'string' }, read: { type: 'boolean' }, at: { type: 'string', format: 'date-time' } } }) }, ...errorResponses(401, 403, 404, 422) },
+        },
+      },
+      '/chats/unread': {
+        post: {
+          tags: ['Chats'],
+          operationId: 'markChatUnread',
+          summary: 'Marcar conversa como não lida',
+          description: 'Marca só no Avisa; o contato não é avisado.',
+          requestBody: { required: true, content: json({ type: 'object', required: ['number_id', 'jid'], properties: { number_id: { type: 'string' }, jid: { type: 'string' } } }) },
+          responses: { '200': { description: 'Conversa marcada.', content: json({ type: 'object', properties: { number_id: { type: 'string' }, jid: { type: 'string' }, read: { type: 'boolean' }, at: { type: 'string', format: 'date-time' } } }) }, ...errorResponses(401, 403, 404, 422) },
+        },
+      },
+      '/media': {
+        post: {
+          tags: ['Media'],
+          operationId: 'uploadMedia',
+          summary: 'Enviar arquivo (upload)',
+          description: 'Sobe um arquivo de até 16 MB. Use o id devolvido em image/video/audio/document.media_id no POST /messages.',
+          requestBody: {
+            required: true,
+            content: {
+              'multipart/form-data': {
+                schema: { type: 'object', required: ['file', 'number_id'], properties: { file: { type: 'string', format: 'binary' }, number_id: { type: 'string' } } },
+              },
+            },
+          },
+          responses: {
+            '201': {
+              description: 'Arquivo guardado.',
+              content: json({ type: 'object', properties: { id: { type: 'string' }, url: { type: 'string', format: 'uri' }, mime_type: { type: 'string' }, filename: { type: 'string' }, size: { type: 'integer' } } }),
+            },
+            ...errorResponses(401, 403, 404, 422),
           },
         },
       },
