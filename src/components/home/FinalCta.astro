@@ -1,10 +1,11 @@
 ---
-import GridPattern from '../ui/GridPattern.astro';
+import RetroGrid from '../ui/RetroGrid.astro';
 import { SITE } from '../../lib/site';
 ---
 
 <section aria-labelledby="cta-titulo" class="relative overflow-hidden border-t border-line">
-  <GridPattern id="cta-grid" class="text-white/[0.06] [mask-image:radial-gradient(60%_70%_at_50%_45%,#000,transparent)]" squares={[[4, 2], [9, 4], [14, 1], [18, 5], [6, 6], [22, 3]]} />
+  <RetroGrid />
+  <div class="pointer-events-none absolute left-1/2 top-1/2 size-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(94,227,143,0.12),transparent_60%)] blur-2xl" aria-hidden="true"></div>
   <div class="relative mx-auto max-w-4xl px-5 py-28 text-center sm:px-6 md:py-40">
     <h2 id="cta-titulo" class="display text-gradient text-[3rem] leading-[1.02] text-balance md:text-[5rem]">Mande o primeiro oi ainda hoje</h2>
     <p class="mx-auto mt-6 max-w-lg text-base leading-relaxed text-muted md:text-lg">

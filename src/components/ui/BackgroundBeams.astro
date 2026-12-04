@@ -1,0 +1,52 @@
+---
+/**
+ * Background Beams — adaptado do "Background Beams" (Aceternity UI) publicado no 21st.dev.
+ * Curvas suaves com feixes de luz correndo por elas. SVG + CSS. Licença original: MIT.
+ */
+interface Props { class?: string }
+const { class: cls = '' } = Astro.props;
+// curvas paralelas deslocadas, no espírito do original
+const paths = Array.from({ length: 22 }, (_, i) => {
+  const o = i * 22;
+  return `M${-380 + o} ${-189 - i * 8}C${-380 + o} ${-189 - i * 8} ${-312 + o} ${216 - i * 8} ${152 + o} ${343 - i * 8}C${616 + o} ${470 - i * 8} ${684 + o} ${875 - i * 8} ${684 + o} ${875 - i * 8}`;
+});
+---
+
+<div aria-hidden="true" class:list={['pointer-events-none absolute inset-0 overflow-hidden [mask-image:radial-gradient(55%_45%_at_85%_18%,#000,transparent)]', cls]}>
+  <svg class="absolute h-full w-full" viewBox="0 0 696 316" fill="none" preserveAspectRatio="xMidYMid slice">
+    <path d={paths.join(' ')} stroke="url(#beams-base)" stroke-opacity="0.05" stroke-width="0.5"></path>
+    {
+      paths.map((d, i) => (
+        <path d={d} class="beam" stroke="url(#beam-grad)" stroke-width="0.7" style={`animation-delay:${(i * 0.73) % 9}s;animation-duration:${8 + (i % 5) * 1.6}s`} />
+      ))
+    }
+    <defs>
+      <linearGradient id="beam-grad" x1="0" y1="0" x2="1" y2="1">
+        <stop stop-color="#5ee38f" stop-opacity="0"></stop>
+        <stop offset="0.4" stop-color="#5ee38f"></stop>
+        <stop offset="0.7" stop-color="#b6ffd2"></stop>
+        <stop offset="1" stop-color="#ffffff" stop-opacity="0"></stop>
+      </linearGradient>
+      <radialGradient id="beams-base" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(352 34) rotate(90) scale(555 1560)">
+        <stop offset="0.07" stop-color="#d4d4d4"></stop>
+        <stop offset="0.24" stop-color="#d4d4d4"></stop>
+        <stop offset="0.44" stop-color="#d4d4d4" stop-opacity="0"></stop>
+      </radialGradient>
+    </defs>
+  </svg>
+</div>
+
+<style>
+  .beam {
+    stroke-dasharray: 90 1200;
+    stroke-dashoffset: 1290;
+    opacity: 0.45;
+    animation: beam-run 10s linear infinite;
+  }
+  @keyframes beam-run {
+    to { stroke-dashoffset: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .beam { animation: none; stroke-dasharray: none; opacity: 0.08; }
+  }
+</style>

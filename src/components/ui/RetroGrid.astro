@@ -1,0 +1,37 @@
+---
+/**
+ * Retro Grid — adaptado do "Retro Grid" (Magic UI) publicado no 21st.dev.
+ * Grade em perspectiva rolando em direção a quem vê. CSS puro. Licença original: MIT.
+ */
+interface Props { class?: string; angle?: number }
+const { class: cls = '', angle = 65 } = Astro.props;
+---
+
+<div aria-hidden="true" class:list={['retro pointer-events-none absolute inset-0 overflow-hidden opacity-50 [perspective:200px] [mask-image:linear-gradient(to_bottom,transparent_0%,transparent_52%,#000_78%)]', cls]} style={`--grid-angle:${angle}deg`}>
+  <div class="absolute inset-0 [transform:rotateX(var(--grid-angle))]">
+    <div class="retro-lines"></div>
+  </div>
+  <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent to-90%"></div>
+</div>
+
+<style>
+  .retro-lines {
+    height: 300vh;
+    width: 600vw;
+    margin-left: -200%;
+    transform-origin: 100% 0 0;
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.22) 1px, transparent 0),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.22) 1px, transparent 0);
+    background-size: 60px 60px;
+    background-repeat: repeat;
+    animation: retro-grid 15s linear infinite;
+  }
+  @keyframes retro-grid {
+    0% { transform: translateY(-50%); }
+    100% { transform: translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .retro-lines { animation: none; transform: translateY(-25%); }
+  }
+</style>

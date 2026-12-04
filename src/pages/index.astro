@@ -4,6 +4,9 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import HeroPanel from '../components/home/HeroPanel.tsx';
 import Steps from '../components/home/Steps.astro';
+import Spotlight from '../components/ui/Spotlight.astro';
+import FlickeringGrid from '../components/ui/FlickeringGrid.astro';
+import BackgroundBeams from '../components/ui/BackgroundBeams.astro';
 import Features from '../components/home/Features.astro';
 import Vibecoders from '../components/home/Vibecoders.astro';
 import Pricing from '../components/home/Pricing.astro';
@@ -58,6 +61,8 @@ const jsonLd = [
   <main id="conteudo">
     <section aria-labelledby="hero-titulo" class="relative overflow-hidden">
       <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 h-[42rem] bg-[radial-gradient(50%_60%_at_70%_0%,rgba(255,255,255,0.09),transparent_70%)]"></div>
+      <FlickeringGrid class="h-[44rem] [mask-image:radial-gradient(60%_55%_at_70%_10%,#000,transparent_75%)]" maxOpacity={0.22} chance={0.3} />
+      <Spotlight class="-top-40 left-0 md:-top-20 md:left-60" />
       <div class="relative mx-auto max-w-6xl px-5 pb-20 pt-16 sm:px-6 md:pb-28 md:pt-24">
         <a href="/docs/quickstart" class="inline-flex items-center gap-2 rounded-full border border-line-strong bg-white/[0.03] py-1 pl-1 pr-3 text-xs text-muted transition-colors hover:text-fg">
           <span class="rounded-full bg-white/10 px-2 py-0.5 text-fg">Novo</span>
@@ -84,7 +89,10 @@ const jsonLd = [
 
     <Steps />
     <Features />
-    <Vibecoders />
+    <div class="relative isolate">
+      <BackgroundBeams class="-z-10" />
+      <Vibecoders />
+    </div>
     <Pricing />
     <Faq />
     <FinalCta />
