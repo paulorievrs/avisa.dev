@@ -1,0 +1,91 @@
+---
+import Section from './Section.astro';
+
+// QR ilustrativo (não é um QR real): padrão determinístico 21x21 com os 3 marcadores de canto.
+const N = 21;
+const cells: Array<[number, number]> = [];
+let seed = 7;
+const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+const inFinder = (x: number, y: number) =>
+  (x < 8 && y < 8) || (x > N - 9 && y < 8) || (x < 8 && y > N - 9);
+for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!inFinder(x, y) && rnd() > 0.52) cells.push([x, y]);
+const finders: Array<[number, number]> = [
+  [0, 0],
+  [N - 7, 0],
+  [0, N - 7],
+];
+---
+
+<Section id="como-funciona" eyebrow="Como funciona" title="Do QR code ao primeiro oi em 5 minutos" lead="Sem servidor para manter e sem instância para configurar. Três passos e a sua IA já está mandando mensagem.">
+  <ol class="mt-16 grid gap-4 md:grid-cols-3">
+    <li class="card flex flex-col overflow-hidden">
+      <div class="relative grid h-56 place-items-center border-b border-line bg-[radial-gradient(60%_60%_at_50%_40%,rgba(255,255,255,0.05),transparent)]">
+        <div class="rounded-xl bg-white p-2.5 shadow-[0_0_60px_-10px_rgba(255,255,255,0.25)]">
+          <svg width="116" height="116" viewBox={`0 0 ${N} ${N}`} shape-rendering="crispEdges" aria-label="Ilustração de QR code" role="img">
+            {cells.map(([x, y]) => <rect x={x} y={y} width="1" height="1" fill="#000" />)}
+            {
+              finders.map(([fx, fy]) => (
+                <g>
+                  <rect x={fx} y={fy} width="7" height="7" fill="#000" />
+                  <rect x={fx + 1} y={fy + 1} width="5" height="5" fill="#fff" />
+                  <rect x={fx + 2} y={fy + 2} width="3" height="3" fill="#000" />
+                </g>
+              ))
+            }
+          </svg>
+        </div>
+        <span class="absolute bottom-4 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-line-strong bg-black/80 px-2.5 py-1 font-mono text-[0.6875rem] text-muted">
+          <span class="size-1.5 rounded-full bg-signal"></span> status: connected
+        </span>
+      </div>
+      <div class="p-6">
+        <p class="font-mono text-xs text-subtle">01</p>
+        <h3 class="mt-2 text-lg font-medium tracking-[-0.01em]">Conecte pelo QR</h3>
+        <p class="mt-2 text-sm leading-relaxed text-muted">
+          No celular, abra o WhatsApp em Aparelhos conectados e leia o código. Funciona com o WhatsApp comum e com o Business.
+        </p>
+      </div>
+    </li>
+
+    <li class="card flex flex-col overflow-hidden">
+      <div class="flex h-56 flex-col justify-center gap-2.5 border-b border-line bg-[radial-gradient(60%_60%_at_50%_40%,rgba(255,255,255,0.05),transparent)] px-7">
+        <div class="max-w-[85%] self-end rounded-2xl rounded-br-md bg-[#1c2b22] px-3.5 py-2 text-sm text-[#e7f5ec]">
+          Oi! Seu pedido #4821 saiu para entrega.
+          <span class="mt-1 flex items-center justify-end gap-1 text-[0.6875rem] text-[#9fc3ad]">
+            15:02
+            <svg width="16" height="11" viewBox="0 0 16 11" fill="none" aria-label="lida" role="img"><path d="M1 6l3 3 6-7M6 9l1 .5L13 2" stroke="#53bdeb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </span>
+        </div>
+        <div class="max-w-[70%] self-start rounded-2xl rounded-bl-md bg-surface-3 px-3.5 py-2 text-sm text-fg">
+          Opa, valeu! Chega que horas?
+          <span class="mt-1 block text-right text-[0.6875rem] text-subtle">15:03</span>
+        </div>
+      </div>
+      <div class="p-6">
+        <p class="font-mono text-xs text-subtle">02</p>
+        <h3 class="mt-2 text-lg font-medium tracking-[-0.01em]">Mande o primeiro oi</h3>
+        <p class="mt-2 text-sm leading-relaxed text-muted">
+          O painel já preenche o seu número. Um clique e a mensagem chega no seu celular, com o <code class="font-mono text-[0.8125rem] text-fg">curl</code> equivalente ao lado.
+        </p>
+      </div>
+    </li>
+
+    <li class="card flex flex-col overflow-hidden">
+      <div class="flex h-56 flex-col justify-center border-b border-line bg-[radial-gradient(60%_60%_at_50%_40%,rgba(255,255,255,0.05),transparent)] px-6 font-mono text-[0.75rem] leading-[1.9]">
+        <p class="text-fg"><span class="text-subtle">&gt;</span> integre o Avisa neste projeto…</p>
+        <p class="text-subtle">lendo avisa.dev/llms-full.txt</p>
+        <p class="text-muted"><span class="text-signal">+</span> AVISA_API_KEY no .env</p>
+        <p class="text-muted"><span class="text-signal">+</span> lib/whatsapp.ts · sendWhatsApp()</p>
+        <p class="text-muted"><span class="text-signal">+</span> POST /webhooks/avisa · assinatura ok</p>
+        <p class="text-fg">mensagem de teste entregue</p>
+      </div>
+      <div class="p-6">
+        <p class="font-mono text-xs text-subtle">03</p>
+        <h3 class="mt-2 text-lg font-medium tracking-[-0.01em]">Cole o prompt na IA</h3>
+        <p class="mt-2 text-sm leading-relaxed text-muted">
+          Um prompt com a sua chave, o link da documentação para IA e o passo a passo. O Claude Code ou o Cursor faz o resto.
+        </p>
+      </div>
+    </li>
+  </ol>
+</Section>

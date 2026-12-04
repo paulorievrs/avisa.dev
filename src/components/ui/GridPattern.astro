@@ -1,0 +1,35 @@
+---
+/**
+ * Grid Pattern — adaptado do componente "Grid Pattern" (Magic UI, por dillionverma)
+ * publicado no 21st.dev: https://21st.dev/@dillionverma/components/grid-pattern
+ * Convertido para Astro (SVG estático, zero JS). Licença original: MIT.
+ */
+interface Props {
+  width?: number;
+  height?: number;
+  x?: number;
+  y?: number;
+  squares?: Array<[number, number]>;
+  class?: string;
+  id: string;
+}
+const { width = 48, height = 48, x = -1, y = -1, squares = [], class: cls = '', id } = Astro.props;
+---
+
+<svg aria-hidden="true" class:list={['pointer-events-none absolute inset-0 h-full w-full', cls]}>
+  <defs>
+    <pattern id={id} width={width} height={height} patternUnits="userSpaceOnUse" x={x} y={y}>
+      <path d={`M.5 ${height}V.5H${width}`} fill="none" stroke="currentColor" stroke-dasharray="0"></path>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" stroke-width="0" fill={`url(#${id})`}></rect>
+  {
+    squares.length > 0 && (
+      <svg x={x} y={y} class="overflow-visible">
+        {squares.map(([sx, sy]) => (
+          <rect stroke-width="0" fill="currentColor" opacity="0.6" width={width - 1} height={height - 1} x={sx * width + 1} y={sy * height + 1} />
+        ))}
+      </svg>
+    )
+  }
+</svg>

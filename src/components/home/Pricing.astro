@@ -1,0 +1,53 @@
+---
+import Section from './Section.astro';
+import { SITE } from '../../lib/site';
+
+const included = [
+  'Todos os tipos de mensagem',
+  'Webhooks assinados com retentativa',
+  'Histórico de 90 dias com busca',
+  'Grupos, contatos e verificação',
+  'Cartão ou Pix recorrente',
+];
+const plans = [
+  { name: 'Mensal', price: '47', period: '/mês', note: 'por número. Cancele quando quiser.', featured: false },
+  { name: 'Anual', price: '397', period: '/ano', note: 'por número. Sai por cerca de R$ 33 por mês.', featured: true, badge: 'Economize R$ 167' },
+];
+---
+
+<Section id="precos" eyebrow="Preços" title="Um preço por número. Todo o resto incluso." lead="Sem pacote de mensagens, sem cobrança por recurso. Você paga pelo número conectado e usa a API inteira." center>
+  <div class="mx-auto mt-16 grid max-w-4xl gap-4 md:grid-cols-2">
+    {
+      plans.map((p) => (
+        <div class:list={['card relative flex flex-col p-8', p.featured && 'border-line-strong bg-[linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0.01))]']}>
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-medium">{p.name}</h3>
+            {p.badge && <span class="rounded-full border border-line-strong px-2.5 py-0.5 text-xs text-muted">{p.badge}</span>}
+          </div>
+          <p class="mt-6 flex items-baseline gap-1">
+            <span class="text-lg text-muted">R$</span>
+            <span class="text-5xl font-semibold tracking-[-0.04em] text-fg">{p.price}</span>
+            <span class="text-muted">{p.period}</span>
+          </p>
+          <p class="mt-2 text-sm text-subtle">{p.note}</p>
+          <ul class="mt-8 space-y-3 text-sm text-muted">
+            {included.map((i) => (
+              <li class="flex items-start gap-3">
+                <svg class="mt-1 size-3.5 shrink-0 text-fg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+                {i}
+              </li>
+            ))}
+          </ul>
+          <a href={SITE.signupUrl} class:list={['btn mt-10 w-full', p.featured ? 'btn-primary' : 'btn-ghost']}>
+            Começar grátis
+          </a>
+        </div>
+      ))
+    }
+  </div>
+  <p class="mx-auto mt-8 max-w-xl text-center text-sm text-subtle">
+    Teste grátis de <span class="text-fg">3 dias ou 50 mensagens</span>, o que vier primeiro. Sem cartão no cadastro.
+  </p>
+</Section>

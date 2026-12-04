@@ -1,0 +1,104 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import HeroPanel from '../components/home/HeroPanel.tsx';
+import Steps from '../components/home/Steps.astro';
+import Features from '../components/home/Features.astro';
+import Vibecoders from '../components/home/Vibecoders.astro';
+import Pricing from '../components/home/Pricing.astro';
+import Faq from '../components/home/Faq.astro';
+import FinalCta from '../components/home/FinalCta.astro';
+import { buildSnippets, parseRequest } from '../lib/snippets';
+import { highlight } from '../lib/highlight';
+import { INTEGRATION_PROMPT } from '../lib/prompt';
+import { FAQ } from '../lib/faq';
+import { SITE } from '../lib/site';
+
+const req = parseRequest(`POST /messages
+{ "to": "5531999999999", "text": "Oi! Seu pedido #4821 saiu para entrega." }`);
+const snippets = buildSnippets(req).filter((s) => s.label !== 'PHP');
+const tabs = await Promise.all(
+  snippets.map(async (s) => ({
+    label: s.label === 'JavaScript' ? 'Node.js' : s.label,
+    raw: s.code,
+    html: await highlight(s.code, s.lang),
+  })),
+);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Avisa',
+    url: SITE.url,
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'Web',
+    description: SITE.description,
+    offers: [
+      { '@type': 'Offer', name: 'Mensal', price: '47.00', priceCurrency: 'BRL' },
+      { '@type': 'Offer', name: 'Anual', price: '397.00', priceCurrency: 'BRL' },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: FAQ.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') },
+    })),
+  },
+];
+---
+
+<Base title="Avisa · API de WhatsApp para quem cria com IA">
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
+  <Header />
+  <main id="conteudo">
+    <section aria-labelledby="hero-titulo" class="relative overflow-hidden">
+      <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 h-[42rem] bg-[radial-gradient(50%_60%_at_70%_0%,rgba(255,255,255,0.09),transparent_70%)]"></div>
+      <div class="relative mx-auto max-w-6xl px-5 pb-20 pt-16 sm:px-6 md:pb-28 md:pt-24">
+        <a href="/docs/quickstart" class="inline-flex items-center gap-2 rounded-full border border-line-strong bg-white/[0.03] py-1 pl-1 pr-3 text-xs text-muted transition-colors hover:text-fg">
+          <span class="rounded-full bg-white/10 px-2 py-0.5 text-fg">Novo</span>
+          Início rápido em 5 minutos
+          <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+        </a>
+        <h1 id="hero-titulo" class="display text-gradient mt-7 max-w-4xl pb-2 text-[3.25rem] leading-[1] sm:text-[4.5rem] md:text-[6rem]">
+          WhatsApp para quem cria com IA
+        </h1>
+        <p class="mt-6 max-w-xl text-base leading-relaxed text-muted text-pretty md:text-lg">
+          Conecte o número lendo um QR code, mande o primeiro “oi” e copie um prompt pronto para o Claude ou o Cursor integrar no seu sistema. Leva menos de 5 minutos.
+        </p>
+        <div class="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <a href={SITE.signupUrl} class="btn btn-primary h-11 px-6" data-testid="cta-signup-hero">Começar grátis</a>
+          <a href="/docs" class="btn btn-ghost h-11 px-6" data-testid="cta-docs-hero">Ler a documentação</a>
+        </div>
+        <p class="mt-4 text-xs text-subtle">3 dias ou 50 mensagens grátis. Sem cartão.</p>
+
+        <div class="mt-16 md:mt-20">
+          <HeroPanel client:interaction tabs={tabs} prompt={INTEGRATION_PROMPT} />
+        </div>
+      </div>
+    </section>
+
+    <Steps />
+    <Features />
+    <Vibecoders />
+    <Pricing />
+    <Faq />
+    <FinalCta />
+  </main>
+  <Footer />
+</Base>
+
+<style is:global>
+  .hero-code pre {
+    background: transparent !important;
+    margin: 0;
+    font-family: var(--font-mono);
+  }
+  .hero-code code {
+    font-family: var(--font-mono);
+  }
+</style>

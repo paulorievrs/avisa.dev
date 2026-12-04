@@ -1,0 +1,123 @@
+---
+import Base from './Base.astro';
+import Header from '../components/Header.astro';
+import { NAV, docHref, docMdHref, ORDER, labelOf } from '../lib/nav';
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  slug: string;
+  title: string;
+  description: string;
+  group: string;
+  headings: MarkdownHeading[];
+  api?: boolean;
+}
+
+const { slug, title, description, group, headings, api = false } = Astro.props;
+const idx = ORDER.indexOf(slug);
+const prev = idx > 0 ? ORDER[idx - 1] : null;
+const next = idx < ORDER.length - 1 ? ORDER[idx + 1] : null;
+const toc = headings.filter((h) => h.depth === 2);
+const mdHref = docMdHref(slug);
+
+// Navegação renderizada como string para reusar no menu mobile e no desktop
+function renderNav() {
+  return NAV.map(
+    (g) => `<div class="mb-7">
+      <p class="mb-2 px-3 text-xs font-medium text-fg">${g.label}</p>
+      <ul class="space-y-0.5">${g.items
+        .map((i) => {
+          const active = i.slug === slug;
+          return `<li><a href="${docHref(i.slug)}" ${active ? 'aria-current="page"' : ''} class="block rounded-lg px-3 py-1.5 text-sm transition-colors ${
+            active ? 'bg-white/[0.06] text-fg' : 'text-subtle hover:text-fg'
+          }">${i.label}</a></li>`;
+        })
+        .join('')}</ul>
+    </div>`,
+  ).join('');
+}
+---
+
+<Base title={`${title} · Documentação do Avisa`} description={description} mdAlternate={mdHref}>
+  <Header variant="docs" />
+  <div class="mx-auto max-w-[90rem] lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+    <!-- Navegação lateral -->
+    <aside class="border-b border-line lg:sticky lg:top-16 lg:h-[calc(100dvh-4rem)] lg:overflow-y-auto lg:border-b-0 lg:border-r">
+      <details class="group lg:hidden" data-testid="docs-mobile-nav">
+        <summary class="flex cursor-pointer list-none items-center justify-between px-5 py-3.5 text-sm text-muted [&::-webkit-details-marker]:hidden">
+          <span><span class="text-subtle">{group} /</span> <span class="text-fg">{labelOf(slug)}</span></span>
+          <svg class="size-4 transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+        </summary>
+        <div class="px-3 pb-4"><Fragment set:html={renderNav()} /></div>
+      </details>
+      <nav aria-label="Documentação" class="hidden px-3 py-8 lg:block" data-testid="docs-nav">
+        <Fragment set:html={renderNav()} />
+      </nav>
+    </aside>
+
+    <div class:list={['min-w-0 px-5 py-10 sm:px-8 lg:px-12', !api && 'xl:grid xl:grid-cols-[minmax(0,1fr)_13rem] xl:gap-12']}>
+      <main id="conteudo" class:list={['min-w-0', api ? 'max-w-6xl' : 'max-w-3xl']}>
+        <p class="text-sm text-subtle">{group}</p>
+        <h1 class="mt-2 text-[2rem] font-semibold leading-tight tracking-[-0.03em] text-fg md:text-[2.5rem]">{title}</h1>
+        <p class="mt-3 max-w-2xl text-base leading-relaxed text-muted">{description}</p>
+        <div class="mt-6 flex flex-wrap items-center gap-2">
+          <button type="button" class="btn btn-ghost h-8 gap-1.5 rounded-lg px-3 text-xs" data-copy-page={mdHref} data-testid="copy-markdown">
+            <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>
+            <span data-label>Copiar como markdown</span>
+          </button>
+          <a href={mdHref} class="btn h-8 rounded-lg px-3 text-xs text-subtle hover:text-fg" data-testid="view-markdown">Ver .md</a>
+        </div>
+
+        <article class="prose mt-10" data-testid="doc-content">
+          <slot />
+        </article>
+
+        <nav aria-label="Navegação entre páginas" class="mt-16 grid gap-3 border-t border-line pt-8 sm:grid-cols-2">
+          {
+            prev ? (
+              <a href={docHref(prev)} class="card group p-4 transition-colors hover:border-line-strong" data-testid="doc-prev">
+                <span class="text-xs text-subtle">Anterior</span>
+                <span class="mt-1 block text-sm text-fg">{labelOf(prev)}</span>
+              </a>
+            ) : (
+              <span />
+            )
+          }
+          {
+            next && (
+              <a href={docHref(next)} class="card group p-4 text-right transition-colors hover:border-line-strong" data-testid="doc-next">
+                <span class="text-xs text-subtle">Próxima</span>
+                <span class="mt-1 block text-sm text-fg">{labelOf(next)}</span>
+              </a>
+            )
+          }
+        </nav>
+      </main>
+
+      {
+        !api && toc.length > 1 && (
+          <aside class="hidden xl:block" aria-label="Nesta página">
+            <div class="sticky top-24">
+              <p class="text-xs font-medium text-fg">Nesta página</p>
+              <ul class="mt-3 space-y-2 border-l border-line text-[0.8125rem]">
+                {toc.map((h) => (
+                  <li>
+                    <a href={`#${h.slug}`} class="-ml-px block border-l border-transparent pl-3 text-subtle transition-colors hover:border-fg hover:text-fg">
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </aside>
+        )
+      }
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { initDocs } from '../lib/docs-client';
+  initDocs();
+</script>
+

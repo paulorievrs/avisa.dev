@@ -1,0 +1,12 @@
+---
+import Section from './Section.astro';
+import Accordion from '../ui/Accordion.astro';
+
+import { FAQ } from '../../lib/faq';
+---
+
+<Section id="faq" eyebrow="Perguntas frequentes" title="Sem letra miúda" lead="Uma API não oficial tem riscos. Preferimos que você saiba deles antes de começar.">
+  <div class="mt-14 max-w-3xl">
+    <Accordion items={FAQ} />
+  </div>
+</Section>

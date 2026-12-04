@@ -1,0 +1,47 @@
+---
+import Section from './Section.astro';
+
+const tools = [
+  { name: 'Claude Code', how: 'Cole o prompt no terminal, dentro da pasta do projeto. Ele lê a doc, escreve o código e testa.', href: '/docs/guides/claude-code' },
+  { name: 'Cursor', how: 'Cole no chat do Agent e adicione avisa.dev/llms-full.txt em Docs para ele consultar sempre.', href: '/docs/prompt' },
+  { name: 'Lovable', how: 'Cole no chat. A chave vai em Secrets e o envio roda numa Edge Function, longe do navegador.', href: '/docs/prompt' },
+  { name: 'Bolt', how: 'Cole no chat e peça uma rota de servidor para o envio, com a chave em variável de ambiente.', href: '/docs/prompt' },
+];
+const resources = [
+  { href: '/llms.txt', label: '/llms.txt', body: 'Índice da documentação no padrão llmstxt.org' },
+  { href: '/llms-full.txt', label: '/llms-full.txt', body: 'A documentação inteira num arquivo só' },
+  { href: '/openapi.json', label: '/openapi.json', body: 'Especificação OpenAPI 3.1' },
+  { href: '/docs/quickstart.md', label: '/docs/*.md', body: 'Cada página em markdown, com botão de copiar' },
+];
+---
+
+<Section id="vibecoders" eyebrow="Para quem cria com IA" title="Feito para a sua IA acertar de primeira" lead="Você não precisa entender de WhatsApp para integrar. A documentação foi escrita para humanos e para modelos: formatos previsíveis, erros que explicam o que fazer e tudo em markdown.">
+  <div class="mt-16 grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
+    <ul class="divide-y divide-line border-y border-line">
+      {
+        resources.map((r) => (
+          <li>
+            <a href={r.href} class="group flex items-baseline justify-between gap-6 py-4">
+              <span class="font-mono text-sm text-fg">{r.label}</span>
+              <span class="text-right text-sm text-subtle transition-colors group-hover:text-muted">{r.body}</span>
+            </a>
+          </li>
+        ))
+      }
+      <li class="py-4 text-sm leading-relaxed text-subtle">
+        Todo erro devolve um <code class="font-mono text-fg">code</code> estável e um <code class="font-mono text-fg">docs_url</code> com a solução. A IA lê o link e se corrige sozinha.
+      </li>
+    </ul>
+    <div class="grid gap-4 sm:grid-cols-2">
+      {
+        tools.map((t) => (
+          <a href={t.href} class="card group flex flex-col p-6 transition-colors hover:border-line-strong">
+            <span class="text-base font-medium tracking-[-0.01em] text-fg">{t.name}</span>
+            <span class="mt-2 text-sm leading-relaxed text-muted">{t.how}</span>
+            <span class="mt-auto pt-5 text-xs text-subtle transition-colors group-hover:text-fg">Ver como →</span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</Section>

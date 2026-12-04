@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Base title="Página não encontrada · Avisa" description="Essa página não existe.">
+  <meta name="robots" content="noindex" slot="head" />
+  <Header />
+  <main id="conteudo" class="mx-auto max-w-3xl px-5 py-40 text-center sm:px-6">
+    <p class="font-mono text-sm text-subtle">404</p>
+    <h1 class="display text-gradient mt-4 text-[3.5rem] leading-none md:text-[5rem]">Mensagem não entregue</h1>
+    <p class="mt-6 text-muted">Essa página não existe ou mudou de lugar.</p>
+    <div class="mt-10 flex justify-center gap-3">
+      <a href="/" class="btn btn-primary">Ir para o início</a>
+      <a href="/docs" class="btn btn-ghost">Documentação</a>
+    </div>
+  </main>
+  <Footer />
+</Base>

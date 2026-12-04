@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://avisa.dev/sitemap-index.xml

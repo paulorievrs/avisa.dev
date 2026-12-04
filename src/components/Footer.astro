@@ -1,0 +1,67 @@
+---
+import Logo from './Logo.astro';
+import { SITE } from '../lib/site';
+
+const cols = [
+  {
+    title: 'Produto',
+    links: [
+      { href: '/#recursos', label: 'Recursos' },
+      { href: '/#precos', label: 'Preços' },
+      { href: '/#faq', label: 'Perguntas frequentes' },
+      { href: SITE.signupUrl, label: 'Criar conta' },
+      { href: SITE.loginUrl, label: 'Entrar' },
+    ],
+  },
+  {
+    title: 'Documentação',
+    links: [
+      { href: '/docs/quickstart', label: 'Início rápido' },
+      { href: '/docs/api/messages', label: 'Referência da API' },
+      { href: '/docs/webhooks', label: 'Webhooks' },
+      { href: '/docs/errors', label: 'Erros' },
+      { href: '/docs/guides/avoid-ban', label: 'Boas práticas' },
+    ],
+  },
+  {
+    title: 'Para IA',
+    links: [
+      { href: '/docs/prompt', label: 'Prompt de integração' },
+      { href: '/llms.txt', label: 'llms.txt' },
+      { href: '/llms-full.txt', label: 'llms-full.txt' },
+      { href: '/openapi.json', label: 'OpenAPI' },
+    ],
+  },
+];
+---
+
+<footer class="border-t border-line">
+  <div class="mx-auto grid max-w-6xl gap-12 px-5 py-16 sm:px-6 md:grid-cols-[1.4fr_repeat(3,1fr)]">
+    <div class="max-w-xs">
+      <Logo />
+      <p class="mt-4 text-sm leading-relaxed text-subtle">
+        API de WhatsApp para quem cria sistemas com IA. API não oficial: use com responsabilidade.
+      </p>
+    </div>
+    {
+      cols.map((c) => (
+        <div>
+          <h2 class="text-sm font-medium text-fg">{c.title}</h2>
+          <ul class="mt-4 space-y-2.5 text-sm text-subtle">
+            {c.links.map((l) => (
+              <li>
+                <a href={l.href} class="transition-colors hover:text-fg">
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+  <div class="mx-auto flex max-w-6xl flex-col gap-2 border-t border-line px-5 py-6 text-xs text-subtle sm:flex-row sm:justify-between sm:px-6">
+    <p>© {new Date().getFullYear()} Avisa. Todos os direitos reservados.</p>
+    <p>WhatsApp é marca registrada da Meta Platforms, Inc. O Avisa não tem vínculo com a Meta.</p>
+  </div>
+</footer>
