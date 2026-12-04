@@ -1,6 +1,6 @@
 ---
 import Section from './Section.astro';
-import { MessageSquareText, Image, Mic, MapPin, ListChecks, Users, UserSearch, Search, Webhook } from 'lucide-react';
+import { MessageSquareText, Image, Mic, MapPin, ListChecks, Users, UserSearch, Search } from 'lucide-react';
 
 const types = ['text', 'image', 'video', 'audio', 'document', 'location', 'contact', 'poll', 'reaction'];
 const small = [
@@ -10,12 +10,6 @@ const small = [
   { icon: Users, title: 'Grupos', body: 'Liste, crie, adicione e remova participantes e envie para o grupo.' },
   { icon: UserSearch, title: 'Contatos', body: 'Confira se o número tem WhatsApp antes de enviar e pegue a foto de perfil.' },
   { icon: Image, title: 'Mídia', body: 'Imagem, vídeo e documento a partir de uma URL, com legenda.' },
-];
-const deliveries = [
-  { evt: 'message.received', code: '200', tries: '1', ok: true },
-  { evt: 'message.delivered', code: '200', tries: '1', ok: true },
-  { evt: 'message.read', code: '503', tries: '2', ok: false },
-  { evt: 'number.connected', code: '200', tries: '1', ok: true },
 ];
 ---
 
@@ -51,45 +45,5 @@ const deliveries = [
       ))
     }
 
-    <article class="card relative overflow-hidden p-7 md:col-span-6 md:grid md:grid-cols-2 md:gap-10">
-      <div>
-        <Webhook className="size-5 text-fg" strokeWidth={1.5} aria-hidden="true" />
-        <h3 class="mt-5 text-lg font-medium tracking-[-0.01em]">Webhooks assinados, com retentativa e log</h3>
-        <p class="mt-2 max-w-md text-sm leading-relaxed text-muted">
-          Mensagem chegou, foi entregue, foi lida, número caiu: o seu sistema fica sabendo na hora. Cada evento vem assinado com HMAC-SHA256. Se o seu servidor falhar, a gente tenta de novo por até 24 horas, e você reenvia pelo painel.
-        </p>
-        <p class="mt-6 overflow-x-auto whitespace-nowrap rounded-lg border border-line bg-black/60 px-3 py-2 font-mono text-[0.6875rem] text-muted">
-          Avisa-Signature: t=1764861041,v1=5257a869e7ec…
-        </p>
-      </div>
-      <div class="mt-8 overflow-hidden rounded-xl border border-line md:mt-0">
-        <table class="w-full text-left font-mono text-xs">
-          <caption class="sr-only">Exemplo de log de entregas de webhook</caption>
-          <thead class="bg-surface-2 text-subtle">
-            <tr>
-              <th scope="col" class="px-4 py-2.5 font-normal">evento</th>
-              <th scope="col" class="px-4 py-2.5 font-normal">http</th>
-              <th scope="col" class="px-4 py-2.5 font-normal">tentativas</th>
-            </tr>
-          </thead>
-          <tbody>
-            {
-              deliveries.map((d) => (
-                <tr class="border-t border-line">
-                  <td class="px-4 py-2.5 text-muted">{d.evt}</td>
-                  <td class="px-4 py-2.5">
-                    <span class:list={['inline-flex items-center gap-1.5', d.ok ? 'text-fg' : 'text-warn']}>
-                      <span class:list={['size-1.5 rounded-full', d.ok ? 'bg-signal' : 'bg-warn']} />
-                      {d.code}
-                    </span>
-                  </td>
-                  <td class="px-4 py-2.5 text-muted">{d.ok ? d.tries : `${d.tries} · próxima em 5 min`}</td>
-                </tr>
-              ))
-            }
-          </tbody>
-        </table>
-      </div>
-    </article>
   </div>
 </Section>

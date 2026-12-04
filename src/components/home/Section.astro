@@ -12,7 +12,7 @@ const headingId = id ? `${id}-titulo` : undefined;
 ---
 
 <section id={id} aria-labelledby={headingId} class:list={['relative mx-auto max-w-6xl px-5 py-24 sm:px-6 md:py-32', cls]}>
-  <div class:list={['max-w-2xl', center && 'mx-auto text-center']}>
+  <div data-reveal class:list={['max-w-2xl', center && 'mx-auto text-center']}>
     {eyebrow && <p class="mb-4 font-mono text-xs tracking-wide text-subtle">{eyebrow}</p>}
     <h2 id={headingId} class="text-gradient text-[2.25rem] font-semibold leading-[1.1] tracking-[-0.035em] text-balance md:text-[3.25rem]">
       {title}

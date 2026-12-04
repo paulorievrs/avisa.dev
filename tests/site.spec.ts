@@ -64,7 +64,7 @@ test.describe('home', () => {
       await python.click();
       await expect(python).toHaveAttribute('aria-selected', 'true', { timeout: 500 });
     }).toPass();
-    await expect(page.getByRole('tabpanel').filter({ visible: true })).toContainText('requests.post');
+    await expect(page.getByRole('tabpanel', { name: 'Python' })).toContainText('requests.post');
     await page.getByTestId('hero-copy-prompt').click();
     await expect(page.getByTestId('hero-copy-prompt')).toContainText('Copiado');
     const clip = await page.evaluate(() => navigator.clipboard.readText());

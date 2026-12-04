@@ -1,91 +1,242 @@
 ---
 import Section from './Section.astro';
 
-// QR ilustrativo (não é um QR real): padrão determinístico 21x21 com os 3 marcadores de canto.
-const N = 21;
+// QR ilustrativo (não é um QR real): padrão determinístico 25x25 com os 3 marcadores de canto.
+const N = 25;
 const cells: Array<[number, number]> = [];
-let seed = 7;
-const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
-const inFinder = (x: number, y: number) =>
-  (x < 8 && y < 8) || (x > N - 9 && y < 8) || (x < 8 && y > N - 9);
-for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!inFinder(x, y) && rnd() > 0.52) cells.push([x, y]);
+let seed = 11;
+const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+const inFinder = (x: number, y: number) => (x < 8 && y < 8) || (x > N - 9 && y < 8) || (x < 8 && y > N - 9);
+for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!inFinder(x, y) && rnd() > 0.5) cells.push([x, y]);
 const finders: Array<[number, number]> = [
   [0, 0],
   [N - 7, 0],
   [0, N - 7],
 ];
+
+const steps = [
+  { title: 'Conecte pelo QR', body: 'Abra o WhatsApp em Aparelhos conectados e leia o código. Funciona no comum e no Business.', url: 'app.avisa.dev/numbers' },
+  { title: 'Mande o primeiro oi', body: 'O painel já preenche o seu número. Um clique e a mensagem chega no seu celular.', url: 'WhatsApp' },
+  { title: 'Cole o prompt na IA', body: 'Sua chave, a documentação para IA e o passo a passo. O Claude Code ou o Cursor faz o resto.', url: 'claude · meu-projeto' },
+];
 ---
 
 <Section id="como-funciona" eyebrow="Como funciona" title="Do QR code ao primeiro oi em 5 minutos" lead="Sem servidor para manter e sem instância para configurar. Três passos e a sua IA já está mandando mensagem.">
-  <ol class="mt-16 grid gap-4 md:grid-cols-3">
-    <li class="card flex flex-col overflow-hidden">
-      <div class="relative grid h-56 place-items-center border-b border-line bg-[radial-gradient(60%_60%_at_50%_40%,rgba(255,255,255,0.05),transparent)]">
-        <div class="rounded-xl bg-white p-2.5 shadow-[0_0_60px_-10px_rgba(255,255,255,0.25)]">
-          <svg width="116" height="116" viewBox={`0 0 ${N} ${N}`} shape-rendering="crispEdges" aria-label="Ilustração de QR code" role="img">
-            {cells.map(([x, y]) => <rect x={x} y={y} width="1" height="1" fill="#000" />)}
-            {
-              finders.map(([fx, fy]) => (
-                <g>
-                  <rect x={fx} y={fy} width="7" height="7" fill="#000" />
-                  <rect x={fx + 1} y={fy + 1} width="5" height="5" fill="#fff" />
-                  <rect x={fx + 2} y={fy + 2} width="3" height="3" fill="#000" />
-                </g>
-              ))
-            }
-          </svg>
-        </div>
-        <span class="absolute bottom-4 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-line-strong bg-black/80 px-2.5 py-1 font-mono text-[0.6875rem] text-muted">
-          <span class="size-1.5 rounded-full bg-signal"></span> status: connected
+  <div class="steps mt-14 grid gap-8 md:mt-16 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-center md:gap-14" data-steps data-reveal>
+    <ol class="grid gap-1" role="tablist" aria-label="Passos">
+      {
+        steps.map((s, i) => (
+          <li>
+            <button
+              type="button"
+              role="tab"
+              id={`passo-${i}`}
+              aria-controls={`passo-painel-${i}`}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              data-step={i}
+              class="step group relative w-full rounded-xl py-4 pl-6 pr-4 text-left transition-colors"
+            >
+              <span class="step-track absolute inset-y-3 left-0 w-px overflow-hidden rounded-full bg-line">
+                <span class="step-fill absolute inset-x-0 top-0 h-full origin-top bg-fg" />
+              </span>
+              <span class="flex items-baseline gap-3">
+                <span class="step-num font-mono text-xs text-subtle transition-colors">0{i + 1}</span>
+                <span class="step-title text-[1.0625rem] font-medium tracking-[-0.01em] text-muted transition-colors">{s.title}</span>
+              </span>
+              <span class="step-body mt-1.5 block pl-[1.85rem] text-sm leading-relaxed text-subtle transition-colors">{s.body}</span>
+            </button>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="window relative overflow-hidden rounded-2xl border border-line-strong bg-surface shadow-[0_40px_120px_-40px_rgba(94,227,143,0.18)]">
+      <div class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
+      <div class="flex h-10 items-center gap-3 border-b border-line px-4">
+        <span class="flex gap-1.5" aria-hidden="true"><i class="size-2.5 rounded-full bg-line-strong" /><i class="size-2.5 rounded-full bg-line-strong" /><i class="size-2.5 rounded-full bg-line-strong" /></span>
+        <span class="relative h-4 flex-1 text-center font-mono text-[0.6875rem] text-subtle">
+          {steps.map((s, i) => <span class="win-url absolute inset-0" data-pane={i}>{s.url}</span>)}
         </span>
+        <span class="w-[42px]" aria-hidden="true" />
       </div>
-      <div class="p-6">
-        <p class="font-mono text-xs text-subtle">01</p>
-        <h3 class="mt-2 text-lg font-medium tracking-[-0.01em]">Conecte pelo QR</h3>
-        <p class="mt-2 text-sm leading-relaxed text-muted">
-          No celular, abra o WhatsApp em Aparelhos conectados e leia o código. Funciona com o WhatsApp comum e com o Business.
-        </p>
-      </div>
-    </li>
 
-    <li class="card flex flex-col overflow-hidden">
-      <div class="flex h-56 flex-col justify-center gap-2.5 border-b border-line bg-[radial-gradient(60%_60%_at_50%_40%,rgba(255,255,255,0.05),transparent)] px-7">
-        <div class="max-w-[85%] self-end rounded-2xl rounded-br-md bg-[#1c2b22] px-3.5 py-2 text-sm text-[#e7f5ec]">
-          Oi! Seu pedido #4821 saiu para entrega.
-          <span class="mt-1 flex items-center justify-end gap-1 text-[0.6875rem] text-[#9fc3ad]">
-            15:02
-            <svg width="16" height="11" viewBox="0 0 16 11" fill="none" aria-label="lida" role="img"><path d="M1 6l3 3 6-7M6 9l1 .5L13 2" stroke="#53bdeb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-          </span>
+      <div class="relative aspect-[16/11] sm:aspect-[16/10]">
+        <!-- 1. QR -->
+        <div class="pane absolute inset-0 grid place-items-center p-6" data-pane="0" id="passo-painel-0" role="tabpanel" aria-labelledby="passo-0">
+          <div class="flex w-full max-w-md items-center gap-8">
+            <div class="qr relative shrink-0 rounded-2xl bg-white p-3 shadow-[0_0_80px_-20px_rgba(255,255,255,0.35)]">
+              <svg class="block size-[124px] sm:size-[148px]" viewBox={`0 0 ${N} ${N}`} aria-label="Ilustração de QR code" role="img">
+                {cells.map(([x, y]) => <rect x={x + 0.08} y={y + 0.08} width="0.84" height="0.84" rx="0.22" fill="#0a0a0a" />)}
+                {
+                  finders.map(([fx, fy]) => (
+                    <g>
+                      <rect x={fx + 0.5} y={fy + 0.5} width="6" height="6" rx="1.6" fill="none" stroke="#0a0a0a" stroke-width="1" />
+                      <rect x={fx + 2} y={fy + 2} width="3" height="3" rx="0.9" fill="#0a0a0a" />
+                    </g>
+                  ))
+                }
+              </svg>
+              <span class="scan pointer-events-none absolute inset-x-3 top-3 h-8 bg-gradient-to-b from-transparent via-[rgba(94,227,143,0.35)] to-transparent" aria-hidden="true" />
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-medium">Loja Centro</p>
+              <p class="mt-1 truncate font-mono text-xs text-subtle">+55 31 9····</p>
+              <div class="mt-5 grid gap-2 font-mono text-[0.6875rem]">
+                <p class="conn-wait flex items-center gap-2 whitespace-nowrap text-warn"><span class="size-1.5 rounded-full bg-warn" />aguardando leitura</p>
+                <p class="conn-ok flex items-center gap-2 text-signal"><span class="size-1.5 rounded-full bg-signal" />conectado</p>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="max-w-[70%] self-start rounded-2xl rounded-bl-md bg-surface-3 px-3.5 py-2 text-sm text-fg">
-          Opa, valeu! Chega que horas?
-          <span class="mt-1 block text-right text-[0.6875rem] text-subtle">15:03</span>
-        </div>
-      </div>
-      <div class="p-6">
-        <p class="font-mono text-xs text-subtle">02</p>
-        <h3 class="mt-2 text-lg font-medium tracking-[-0.01em]">Mande o primeiro oi</h3>
-        <p class="mt-2 text-sm leading-relaxed text-muted">
-          O painel já preenche o seu número. Um clique e a mensagem chega no seu celular, com o <code class="font-mono text-[0.8125rem] text-fg">curl</code> equivalente ao lado.
-        </p>
-      </div>
-    </li>
 
-    <li class="card flex flex-col overflow-hidden">
-      <div class="flex h-56 flex-col justify-center border-b border-line bg-[radial-gradient(60%_60%_at_50%_40%,rgba(255,255,255,0.05),transparent)] px-6 font-mono text-[0.75rem] leading-[1.9]">
-        <p class="text-fg"><span class="text-subtle">&gt;</span> integre o Avisa neste projeto…</p>
-        <p class="text-subtle">lendo avisa.dev/llms-full.txt</p>
-        <p class="text-muted"><span class="text-signal">+</span> AVISA_API_KEY no .env</p>
-        <p class="text-muted"><span class="text-signal">+</span> lib/whatsapp.ts · sendWhatsApp()</p>
-        <p class="text-muted"><span class="text-signal">+</span> POST /webhooks/avisa · assinatura ok</p>
-        <p class="text-fg">mensagem de teste entregue</p>
+        <!-- 2. conversa -->
+        <div class="pane absolute inset-0 flex flex-col" data-pane="1" id="passo-painel-1" role="tabpanel" aria-labelledby="passo-1">
+          <div class="flex items-center gap-3 border-b border-line px-5 py-3">
+            <span class="grid size-8 place-items-center rounded-full bg-surface-3 text-xs font-medium text-muted">M</span>
+            <span><span class="block text-sm font-medium">Maria</span><span class="block text-[0.6875rem] text-subtle">online</span></span>
+          </div>
+          <div class="flex flex-1 flex-col justify-end gap-2.5 px-5 pb-6 sm:px-8">
+            <div class="msg msg-1 max-w-[78%] self-end rounded-2xl rounded-br-md bg-[#173322] px-3.5 py-2 text-sm text-[#e7f5ec]">
+              Oi, Maria! Seu pedido #4821 saiu para entrega.
+              <span class="mt-0.5 flex items-center justify-end gap-1 text-[0.6875rem] text-[#8fb9a0]">15:02 <svg width="15" height="10" viewBox="0 0 16 11" fill="none" aria-label="lida" role="img"><path d="M1 6l3 3 6-7M6 9l1 .5L13 2" stroke="#53bdeb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+            </div>
+            <div class="msg msg-2 flex w-14 items-center justify-center gap-1 self-start rounded-2xl rounded-bl-md bg-surface-3 py-3" aria-hidden="true">
+              <i class="dot size-1.5 rounded-full bg-subtle" /><i class="dot size-1.5 rounded-full bg-subtle" /><i class="dot size-1.5 rounded-full bg-subtle" />
+            </div>
+            <div class="msg msg-3 max-w-[70%] self-start rounded-2xl rounded-bl-md bg-surface-3 px-3.5 py-2 text-sm">
+              Opa, valeu! Chega que horas?
+              <span class="mt-0.5 block text-right text-[0.6875rem] text-subtle">15:03</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. IA -->
+        <div class="pane absolute inset-0 flex flex-col justify-center px-5 py-5 font-mono text-[0.75rem] leading-[1.95] sm:px-7 sm:py-6" data-pane="2" id="passo-painel-2" role="tabpanel" aria-labelledby="passo-2">
+          <p class="line text-fg"><span class="text-signal">›</span> integre o Avisa neste projeto (prompt colado)</p>
+          <p class="line text-subtle">⏺ lendo avisa.dev/llms-full.txt</p>
+          <p class="line text-muted"><span class="text-signal">+</span> .env <span class="text-subtle">AVISA_API_KEY=av_live_••••</span></p>
+          <p class="line text-muted"><span class="text-signal">+</span> lib/whatsapp.ts <span class="text-subtle">sendWhatsApp()</span></p>
+          <p class="line text-muted"><span class="text-signal">+</span> app/api/webhooks/avisa <span class="text-subtle">assinatura verificada</span></p>
+          <p class="line text-subtle">⏺ rodando teste de envio…</p>
+          <p class="line mt-2 inline-flex w-fit items-center gap-2 rounded-md border border-[rgba(94,227,143,0.25)] bg-[rgba(94,227,143,0.08)] px-2.5 text-signal">✓ mensagem entregue no seu WhatsApp</p>
+        </div>
       </div>
-      <div class="p-6">
-        <p class="font-mono text-xs text-subtle">03</p>
-        <h3 class="mt-2 text-lg font-medium tracking-[-0.01em]">Cole o prompt na IA</h3>
-        <p class="mt-2 text-sm leading-relaxed text-muted">
-          Um prompt com a sua chave, o link da documentação para IA e o passo a passo. O Claude Code ou o Cursor faz o resto.
-        </p>
-      </div>
-    </li>
-  </ol>
+    </div>
+  </div>
 </Section>
+
+<style>
+  .step[aria-selected='true'] { background: rgb(255 255 255 / 0.03); }
+  .step[aria-selected='true'] .step-title { color: var(--color-fg); }
+  .step[aria-selected='true'] .step-body { color: var(--color-muted); }
+  .step[aria-selected='true'] .step-num { color: var(--color-signal); }
+  .step:hover .step-title { color: var(--color-fg); }
+  .step-fill { transform: scaleY(0); }
+  .step[aria-selected='true'] .step-fill { transform: scaleY(1); }
+  [data-steps].is-auto .step[aria-selected='true'] .step-fill { animation: fill var(--step-ms, 5200ms) linear forwards; }
+  [data-steps].is-paused .step[aria-selected='true'] .step-fill { animation-play-state: paused; }
+  @keyframes fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+  .pane, .win-url { opacity: 0; visibility: hidden; transition: opacity 0.5s ease, visibility 0s linear 0.5s, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); transform: translateY(8px) scale(0.985); }
+  .win-url { transform: none; }
+  .pane.on, .win-url.on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+
+  /* 1: varredura e conexão */
+  .pane.on .scan { animation: scan 1.6s cubic-bezier(0.45, 0, 0.55, 1) 2 forwards; }
+  .conn-ok { opacity: 0; transform: translateY(4px); transition: all 0.4s ease; }
+  .pane.on .conn-ok { opacity: 1; transform: none; transition-delay: 3.1s; }
+  .pane.on .conn-wait { opacity: 0.35; transition: opacity 0.4s ease 3.1s; }
+  .scan { opacity: 0; }
+  @keyframes scan { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(var(--scan-h, 120px)); } }
+
+  /* 2: mensagens chegando */
+  .msg { opacity: 0; transform: translateY(10px) scale(0.98); transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+  .pane.on .msg-1 { opacity: 1; transform: none; transition-delay: 0.25s; }
+  .pane.on .msg-2 { animation: typing 1.5s ease 1.1s forwards; }
+  .pane.on .msg-3 { opacity: 1; transform: none; transition-delay: 2.6s; }
+  .msg-2 { height: 0; padding-block: 0; overflow: hidden; }
+  .pane.on .msg-2 .dot { animation: bounce 0.9s ease-in-out infinite; }
+  .pane.on .msg-2 .dot:nth-child(2) { animation-delay: 0.15s; }
+  .pane.on .msg-2 .dot:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes typing { 0% { opacity: 0; height: 0; padding-block: 0; transform: translateY(6px); } 15%, 85% { opacity: 1; height: 2.25rem; padding-block: 0.75rem; transform: none; } 100% { opacity: 0; height: 0; padding-block: 0; } }
+  @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); opacity: 0.5; } 30% { transform: translateY(-3px); opacity: 1; } }
+
+  /* 3: terminal linha a linha */
+  .line { opacity: 0; transform: translateX(-4px); transition: opacity 0.3s ease, transform 0.3s ease; }
+  .pane.on .line { opacity: 1; transform: none; }
+  .pane.on .line:nth-child(1) { transition-delay: 0.15s; }
+  .pane.on .line:nth-child(2) { transition-delay: 0.7s; }
+  .pane.on .line:nth-child(3) { transition-delay: 1.3s; }
+  .pane.on .line:nth-child(4) { transition-delay: 1.7s; }
+  .pane.on .line:nth-child(5) { transition-delay: 2.1s; }
+  .pane.on .line:nth-child(6) { transition-delay: 2.7s; }
+  .pane.on .line:nth-child(7) { transition-delay: 3.4s; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pane, .win-url, .msg, .line, .conn-ok, .conn-wait { transition: none !important; animation: none !important; }
+    .pane.on .msg-2 { display: none; }
+    .scan { display: none; }
+  }
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-steps]')) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-step]')]
+    const panes = [...root.querySelectorAll<HTMLElement>('[data-pane]')]
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const MS = 5200
+    root.style.setProperty('--step-ms', `${MS}ms`)
+    let cur = 0
+    let timer: number | undefined
+    let auto = !reduce
+    let visible = false
+
+    const qr = root.querySelector<HTMLElement>('.qr')
+    if (qr) root.style.setProperty('--scan-h', `${qr.offsetHeight - 40}px`)
+
+    const show = (i: number) => {
+      cur = i
+      tabs.forEach((t, k) => {
+        t.setAttribute('aria-selected', String(k === i))
+        t.tabIndex = k === i ? 0 : -1
+      })
+      panes.forEach((p) => p.classList.toggle('on', Number(p.dataset.pane) === i))
+      // reinicia a barra de progresso
+      root.classList.remove('is-auto')
+      void root.offsetWidth
+      if (auto) root.classList.add('is-auto')
+      schedule()
+    }
+    const schedule = () => {
+      clearTimeout(timer)
+      if (auto && visible && !root.classList.contains('is-paused')) timer = window.setTimeout(() => show((cur + 1) % tabs.length), MS)
+    }
+
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => {
+        auto = false
+        root.classList.remove('is-auto')
+        show(i)
+      })
+      t.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+        e.preventDefault()
+        const n = (cur + (e.key === 'ArrowDown' ? 1 : tabs.length - 1)) % tabs.length
+        auto = false
+        show(n)
+        tabs[n].focus()
+      })
+    })
+    root.addEventListener('mouseenter', () => { root.classList.add('is-paused'); clearTimeout(timer) })
+    root.addEventListener('mouseleave', () => { root.classList.remove('is-paused'); schedule() })
+
+    // só anima quando a seção está na tela
+    new IntersectionObserver(([e]) => {
+      const was = visible
+      visible = e.isIntersecting
+      if (visible && !was) show(cur)
+      if (!visible) clearTimeout(timer)
+    }, { threshold: 0.35 }).observe(root)
+    show(0)
+  }
+</script>

@@ -18,6 +18,7 @@ const og = new URL(ogImage, SITE.url).href;
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
+    <script is:inline>document.documentElement.classList.add('js')</script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -53,5 +54,45 @@ const og = new URL(ogImage, SITE.url).href;
       >Pular para o conteúdo</a
     >
     <slot />
+    <script>
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+      // âncoras da mesma página: rolagem suave (inclusive links "/#secao" estando na home)
+      document.addEventListener('click', (e) => {
+        const a = (e.target as HTMLElement).closest('a')
+        if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+        const url = new URL(a.href, location.href)
+        if (url.origin !== location.origin || url.pathname !== location.pathname || !url.hash) return
+        const el = document.getElementById(decodeURIComponent(url.hash.slice(1)))
+        if (!el) return
+        e.preventDefault()
+        el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+        history.pushState(null, '', url.hash)
+      })
+
+      // entrada ao rolar: cabeçalhos de seção e cards, em cascata entre irmãos
+      const targets = new Set<HTMLElement>(document.querySelectorAll<HTMLElement>('main [data-reveal], main section .card'))
+      for (const el of targets) {
+        if (!el.hasAttribute('data-reveal')) el.setAttribute('data-reveal', '')
+        const sibs = el.parentElement ? [...el.parentElement.children].filter((c) => targets.has(c as HTMLElement)) : []
+        const i = Math.max(0, sibs.indexOf(el))
+        el.style.setProperty('--reveal-delay', `${Math.min(i, 6) * 70}ms`)
+      }
+      if (reduce || !('IntersectionObserver' in window)) {
+        targets.forEach((el) => el.classList.add('is-in'))
+      } else {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const en of entries) {
+              if (!en.isIntersecting) continue
+              en.target.classList.add('is-in')
+              io.unobserve(en.target)
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+        )
+        targets.forEach((el) => io.observe(el))
+      }
+    </script>
   </body>
 </html>
